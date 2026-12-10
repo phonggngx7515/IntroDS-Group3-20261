@@ -1,0 +1,2 @@
+# Install the package plus notebook and validation tools.
+-e .[dev]

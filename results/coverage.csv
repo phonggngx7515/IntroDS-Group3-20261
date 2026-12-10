@@ -1,0 +1,7 @@
+split,horizon,expected_keys,shared_keys,estimable_combinations,unavailable_combinations,days_retained,missing_combinations
+validation,1,24,24,90,0,3,[]
+validation,2,24,24,90,0,3,[]
+validation,3,24,24,90,0,3,[]
+test,1,111,95,90,0,13,[]
+test,2,112,96,90,0,13,[]
+test,3,111,95,90,0,13,[]
