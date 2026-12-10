@@ -1,0 +1,151 @@
+{
+  "source_sha256": "41701a2c79c4a7cc76284a83a11ddc5db2a1de985ff041a1f683c063aaeea2ba",
+  "cases": {
+    "W1M": [
+      "Trailing 1 month",
+      "window",
+      1
+    ],
+    "W3M": [
+      "Trailing 3 months",
+      "window",
+      3
+    ],
+    "W1Y": [
+      "Trailing 1 year",
+      "window",
+      12
+    ],
+    "W3Y": [
+      "Trailing 3 years",
+      "window",
+      36
+    ],
+    "M_DAY": [
+      "Matching day each month",
+      "monthly",
+      "day"
+    ],
+    "M_WEEK": [
+      "Matching week each month",
+      "monthly",
+      "week"
+    ],
+    "Y_DAY": [
+      "Matching day each year",
+      "yearly",
+      "day"
+    ],
+    "Y_WEEK": [
+      "Matching week each year",
+      "yearly",
+      "week"
+    ],
+    "Y_MONTH": [
+      "Matching month each year",
+      "yearly",
+      "month"
+    ]
+  },
+  "models": [
+    "XGBoost",
+    "RF",
+    "KNN",
+    "ARIMA",
+    "SARIMA"
+  ],
+  "stations": [
+    "4946812",
+    "6123215"
+  ],
+  "validation_days": [
+    "2026-11-11",
+    "2026-11-18",
+    "2026-11-24"
+  ],
+  "test_days": [
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-28",
+    "2026-11-29",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08"
+  ],
+  "origin_hours": [
+    1,
+    7,
+    13,
+    19
+  ],
+  "refit": "daily, at 00:00; daily selection moves with forecast date",
+  "seed": 42,
+  "forecast_context": "ML causal lags/rolling observations; TS last 48h conditioning without parameter refit; 12h NowCast for categories",
+  "counts": {
+    "tasks": 2,
+    "selectors": 9,
+    "pipelines": 18,
+    "models_per_pipeline": 5,
+    "model_pipeline_combinations": 90
+  },
+  "model_parameters": {
+    "XGBoost": {
+      "rounds": 80,
+      "max_depth": 4,
+      "eta": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9
+    },
+    "RF": {
+      "trees": 80,
+      "max_depth": 12,
+      "min_samples_leaf": 2,
+      "max_features": "sqrt"
+    },
+    "KNN": {
+      "neighbors": 7,
+      "weights": "distance",
+      "scaling": "training-only standard scaling"
+    },
+    "ARIMA": {
+      "order": [
+        1,
+        0,
+        1
+      ],
+      "trend": "c"
+    },
+    "SARIMA": {
+      "order": [
+        1,
+        0,
+        1
+      ],
+      "seasonal_order": [
+        1,
+        0,
+        0,
+        24
+      ],
+      "trend": "c"
+    }
+  },
+  "category_names": [
+    "Tốt",
+    "Trung bình",
+    "Kém",
+    "Xấu",
+    "Rất xấu",
+    "Nguy hại"
+  ],
+  "macro_f1": "actual-present classes within the same comparison subset; all-six F1 secondary",
+  "sampling": "full historical calendar day, Monday-Sunday week, or calendar month containing matching date; current period excluded; clips to preceding 3 years",
+  "version": "calendar18-v1"
+}
