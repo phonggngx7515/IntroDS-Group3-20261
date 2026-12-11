@@ -1,0 +1,1460 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5]{fontenc}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Times New Roman}
+\fi
+\usepackage{geometry}
+\geometry{top=1.9cm,bottom=1.9cm,left=2.2cm,right=2.2cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{pdfpages}
+\usepackage{tikz}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[authoryear,square]{natbib}
+\usepackage[hypertexnames=false]{hyperref}
+\usepackage{xurl}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\graphicspath{{../results/}{results/}}
+\hypersetup{pdftitle={Hanoi PM2.5 Forecasting: Eighteen Calendar-Based Pipelines},pdfauthor={IntroDS Group 3}}
+\definecolor{VinBlue}{RGB}{0,56,101}
+\hypersetup{colorlinks=true,linkcolor=VinBlue,citecolor=VinBlue,urlcolor=VinBlue}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{VinBlue}\small\textbf{Beyond the Haze}}
+\fancyhead[R]{\color{VinBlue}\small\textbf{Project Report}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0.6pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
+\newcommand{\pmfine}{PM\textsubscript{2.5}}
+\newcommand{\unit}{\ensuremath{\mu\mathrm{g}\,\mathrm{m}^{-3}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+% Support compilation from reports/ locally and from the archive root on Overleaf.
+\newcommand{\reporttable}[1]{\IfFileExists{tables/#1.tex}{\input{tables/#1.tex}}{\input{reports/tables/#1.tex}}}
+\newcommand{\resultfigure}[4]{%
+  \begin{figure}[htbp]\centering
+  \includegraphics[width=#2\linewidth,height=0.42\textheight,keepaspectratio]{#1}
+  \caption{#3}\label{#4}
+  \end{figure}}
+
+\title{\textbf{Short-Term Hanoi \pmfine{} Forecasting}\\[6pt]
+\large A Comparative Study of Eighteen Calendar-Based Pipelines\\
+\large Final Project Report}
+\author{IntroDS Group 3}
+% Add official course, institution, instructor and member details here if required.
+\date{10 December 2026}
+
+\begin{document}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}%
+\begin{tikzpicture}[remember picture,overlay]
+  \node[fill=white,minimum width=8.5cm,minimum height=1.45cm,inner sep=0pt]
+    at ([yshift=196mm]current page.south) {};
+  \node[text=VinBlue,font=\fontsize{23}{28}\selectfont\bfseries]
+    at ([yshift=196mm]current page.south) {PROJECT REPORT};
+\end{tikzpicture}}]{assets/charter_cover.pdf}
+\clearpage
+\pagenumbering{roman}
+\begin{abstract}
+This project evaluates how historical training-data selection affects short-term
+air-pollution prediction in Hanoi. Nine training calendars are combined with two
+tasks, \pmfine{} regression and future PM$_{2.5}$ NowCast-component category
+classification, to form 18 pipelines. XGBoost, Random Forest, K-nearest neighbors,
+ARIMA and SARIMA are evaluated at one-, two- and three-hour horizons, producing
+90 model-pipeline combinations and 270 test metric rows. The supplied hourly
+snapshot contains six stations; forecasts are evaluated at two stations during
+25 November-8 December 2026, following three validation dates. Models refit daily
+using observations available before that day's cutoff. Validation selects
+yearly-month XGBoost for regression and trailing-one-month ARIMA for
+classification. Their mean shared-test MAE and Macro-F1 are 8.505~\unit{} and
+0.753, respectively. Monthly-week training improves mean regression MAE over
+monthly-day training for all three machine-learning methods, while narrow
+yearly-day samples perform poorly. However, incomplete history, eight unavailable
+time-series fit-day records, severe-event exclusions and sparse high-pollution
+classes limit the conclusions. The study supports careful temporal selection and
+coverage auditing.
+\end{abstract}
+\tableofcontents
+\clearpage
+\listoffigures
+\addcontentsline{toc}{section}{List of Figures}
+\clearpage
+\listoftables
+\addcontentsline{toc}{section}{List of Tables}
+\clearpage
+\pagenumbering{arabic}
+
+\section{Introduction}
+Ambient air pollution is among the largest environmental threats to human
+health, accounting for an estimated 4.2 million premature deaths worldwide in
+2019, 89\% of them in low- and middle-income countries~\citep{whoambient}. Fine
+particulate matter (\pmfine{}) is of particular concern because it penetrates
+deep into the lungs, enters the bloodstream and is associated with
+cardiovascular disease, respiratory disease and lung
+cancer~\citep{whoambient}.
+
+Hanoi bears this burden at a high and persistent level. The city's annual mean
+\pmfine{} concentration reached 48.5~\unit{} in
+2025~\citep{vietnamplus2026}, nearly ten times the guideline value of
+5~\unit{} recommended by the World Health Organization~\citep{whoguidelines}.
+Chronic exposure above 25~\unit{} has been estimated to cause 2,696 deaths a year
+in the city, and exposure to \pmfine{} to shorten residents' life expectancy by
+approximately 1.8 years, based on 2017 data~\citep{nhung2022}. Superimposed on
+this background are acute winter episodes. In early December 2026, the Vietnam
+Air Quality Index (VN\_AQI) reached the ``very bad'' range in parts of the
+city~\citep{vnepisode2026}, respiratory visits and admissions rose at a major
+referral hospital~\citep{vtv2026}, and the pollution season was expected to
+persist until about March 2027~\citep{baotintuc2026}.
+
+The harm falls unevenly. Children, older people and individuals with
+pre-existing heart or lung disease are the most
+susceptible~\citep{whoambient}, while pupils, outdoor workers and caregivers
+often follow fixed daily schedules that leave little room to avoid a sudden
+deterioration. Exposure is also local and fast-changing. At 07:00 on
+1 December 2026, the two monitoring stations examined in this study recorded
+\pmfine{} concentrations of 100 and 188~\unit{}; two hours later the values were
+110 and 208~\unit{}~\citep{project}. A school deciding at 07:00 whether to hold
+an outdoor lesson at 09:00 therefore faces a risk that differs almost twofold
+between locations and is still evolving. A city-wide or daily average conceals
+both features. The resulting problem is one of timing and place:
+\emph{protective decisions must be made hours in advance for a specific
+location, whereas the available information largely describes the present or an
+entire day.}
+
+Reliable station-level forecasts at lead times of one to three hours would shift
+the response from reaction to prevention. Outdoor activities could be moved
+indoors before exposure begins, errands and outdoor shifts could be
+rescheduled, protective masks could be prepared in advance, and unnecessary
+cancellations could be avoided when conditions are expected to remain
+acceptable. Evidence that such information changes behaviour comes from a 2005
+survey in six US states, in which 31\% of respondents with a history of asthma
+and 16\% of those without reported changing outdoor activity in response to
+air-quality alerts~\citep{epaalerts}. For public authorities, short-range
+forecasts also complement long-term emission control, which remains the
+fundamental remedy but requires sustained, cross-regional
+action~\citep{wbhanoi}.
+
+Existing forecasting approaches address this need only in part. Semi-empirical
+index models provide inexpensive short-range estimates from a single reference
+station, but their application in Hanoi has targeted PM\textsubscript{10}, CO,
+NO\textsubscript{2} and O\textsubscript{3} rather than
+\pmfine{}~\citep{hahanoi2020}. Recurrent neural networks trained on daily Hanoi
+records achieve high accuracy one day ahead, with a marked decline by the fifth
+day~\citep{pham2023}; daily aggregation, however, removes the within-day
+variation on which short-notice decisions depend. Spatiotemporal models that
+integrate neighboring stations and meteorology can capture pollutant transport
+and deliver forecasts over large regions~\citep{zheng2015,pak2020}, yet they
+presuppose a dense monitoring network, whereas coverage in Hanoi remains
+limited~\citep{vietnamplus2026}. Satellite-based mapping extends spatial
+coverage to unmonitored areas~\citep{nhung2022}, and a gridded multi-day
+forecasting system is being piloted in Hanoi~\citep{hanoiair2026,geoi2025};
+both rest on considerably heavier data and processing chains. Low-cost mobile
+sensors offer fine spatial detail but require new field deployment and have so
+far been demonstrated for mapping sampled periods~\citep{li2025}.
+
+A further issue, common to these approaches, is the choice of training data. The
+length and seasonal completeness of the training period materially affect daily
+\pmfine{} prediction~\citep{zeng2026}. The issue is acute for Hanoi's hourly
+records, which are short and interrupted: no station in the data used here has
+three complete years. A long history spans more seasons but includes conditions
+unlike the present, whereas a calendar-matched sample preserves seasonal
+similarity at the cost of sample size. At the first test date, a three-year
+window provides approximately 8,900 to 11,800 observed hours per forecast
+station, compared with only 24 when the same calendar day in earlier years is
+selected. Evidence on how to resolve this trade-off for short-range forecasting
+in Hanoi remains limited.
+
+This study therefore examines how the selection of training history affects the
+accuracy and availability of one- to three-hour \pmfine{} forecasts. The
+proposed framework relies solely on public hourly observations from six Hanoi
+stations and on meteorological data, without additional sensing infrastructure.
+Nine calendar-based selection strategies are combined with lightweight models
+(XGBoost, Random Forest, K-nearest neighbors, ARIMA and SARIMA) that can be
+refitted daily, and both \pmfine{} concentration and the corresponding
+NowCast-based health category are predicted. In the December example above, the
+selected classifier identified the 09:00 category correctly at both stations,
+while the selected regressor predicted 103 and 157~\unit{} against observations
+of 110 and 208~\unit{}, indicating that sharp peaks remain the principal
+challenge~\citep{project}.
+
+The main contributions of this study are threefold:
+\begin{itemize}
+\item \textbf{A chronological, leakage-free evaluation framework} for
+training-data selection, covering nine calendar strategies, two prediction tasks
+and five models under daily refitting and validation-only model
+selection.
+\item \textbf{Evidence that a data-starved history costs more than a weaker
+model:} a model's mean absolute error varies by a median of 9.6~\unit{} across
+selection strategies, against 3.2~\unit{} across models for a given strategy,
+while history beyond several hundred observed hours adds little.
+\item \textbf{A coverage-aware assessment of forecast reliability,} showing that
+unavailable forecasts remove high-pollution hours from common comparisons;
+restoring these hours raises the three-hour error of the selected regression
+model from 10.05 to 12.55~\unit{}.
+\end{itemize}
+
+\section{Related Work}
+A \pmfine{} forecast is shaped as much by what a model is given as by how it is
+built. This review therefore follows both threads. It begins with the most
+ambitious models, moves to what remains possible when monitoring is sparse, and
+then asks why good average scores do not always translate into useful forecasts.
+
+\subsection{Borrowing information from other places}
+Polluted air travels, so a natural way to forecast one site is to watch its
+neighbors. Early hybrid systems did this by pairing a linear model of local
+dynamics with a neural network for regional influence, letting the weather decide
+how much to trust each~\citep{zheng2015}. Later work learned both jointly, through
+convolutional-recurrent networks~\citep{pak2020} or through graph neural networks
+in which cities are nodes and the wind defines their links~\citep{wang2020}. With
+hundreds of stations and rich meteorological fields, such models remain
+informative one to three days ahead.
+
+That reach, however, depends on dense monitoring. Nor does a more elaborate
+design guarantee a large gain: one graph network improved on a plain recurrent
+network by only about 3 to 5\% in root mean square error (RMSE), while its own
+error rose from about 20 to 44~\unit{} when the train-test periods
+changed~\citep{wang2020}. Since those periods differed in both season and
+training length, the cause cannot be isolated. The contrast nonetheless suggests
+that \emph{when} the data come from may matter as much as how they are modelled,
+a question that becomes pressing where only a handful of stations exist.
+
+\subsection{Making do with a single station}
+In such settings, attention shifts to what one station's history can support.
+The reported results are encouraging at first sight. On hourly data from
+Thailand, support vector regression reached a mean absolute error (MAE) of
+2.49~\unit{}, far below the 8.10 to 9.99~\unit{} of classical time-series
+models~\citep{meesang2026}. The contest, however, was uneven. The time-series
+models projected some 3,360 hours beyond the end of training, whereas the
+regression model could see the preceding hours.
+
+A fairer yardstick is persistence, which simply repeats the latest reading. It is
+surprisingly hard to beat. A preprint on Beijing found that XGBoost lowered
+one-hour RMSE by just 3\% relative to persistence, a margin indistinguishable
+from zero, although the advantage grew to 12\% at six
+hours~\citep{wang2026beijing}. Likewise, in a daily benchmark on Greek stations,
+a seasonal autoregressive model fell behind persistence at several
+sites~\citep{psomadakis2026}. A small error, in other words, is not yet evidence
+of skill, and this is especially so when the error is an average.
+
+\subsection{What the average conceals}
+Averages are dominated by ordinary hours, whereas protective decisions hinge on
+the unusual ones. The two can tell different stories. In Patras, an analog
+ensemble, which forecasts from past moments resembling the present one, matched a
+long short-term memory (LSTM) network on average error but caught more than twice
+as many high-\pmfine{} events~\citep{pappa2021}. In the Beijing study, XGBoost
+even lost to persistence at one hour during the most polluted
+periods~\citep{wang2026beijing}. A recent review similarly reports a Taiwanese
+case in which a learned correction detected only 26.2\% of high-concentration
+cases, against 38.3\% for the uncorrected numerical model, until rare cases were
+given greater weight in training~\citep{xi2026}.
+
+Part of this weakness originates in the data rather than the algorithm. Tree
+ensembles, for instance, struggle to forecast conditions outside the range they
+were trained on~\citep{perezcarrasquilla2023}. What a model has seen thus sets a
+limit on what it can predict, which makes the preparation and selection of its
+data a modelling decision in its own right.
+
+\subsection{What the models are fed}
+The first concern is whether the data reflect what a forecaster would actually
+know. Filling gaps with a median computed over an entire record, as in a London
+study, lets later observations inform earlier values~\citep{hussain2026}. A
+similar risk arises when a series is decomposed into components before being
+split into training and test parts, as one Chinese study
+describes~\citep{guo2021}: if the decomposition covered the full series, the test
+period helped shape the training inputs.
+
+The second concern is which period the model learns from. In Chengdu, daily
+forecasts benefited from training data spanning all four seasons but suffered
+when more than three months separated training from
+prediction~\citep{zeng2026}. Pollution levels also shift between years; around
+Taipei, the annual mean fell from 20.9 to 14.9~\unit{} between 2014 and
+2018~\citep{hossen2025}. Even the way a model is judged depends on this choice.
+In the Greek benchmark, the winner during model selection remained the winner on
+later, unseen data in only half of the 20 tasks~\citep{psomadakis2026}.
+
+\subsection{Where Vietnam stands}
+Against this background, the evidence from Vietnam remains thin where it is most
+needed. At Hanoi's Nguyen Van Cu station, a semi-empirical index model driven by
+broadcast weather forecasts offers a cheap and transparent tool, yet it covers a
+single site and targets PM\textsubscript{10} and gaseous pollutants rather than
+\pmfine{}~\citep{hahanoi2020}. Recurrent networks have since addressed \pmfine{}
+directly, reaching $R^2$ above 0.96 one day ahead; by the fifth day, however, the
+score had dropped below 0.40~\citep{pham2023}. Neither resolves how \pmfine{} will move within a morning, and neither examines
+how the training period should be chosen.
+
+\subsection{The gap this study addresses}
+Read together, these studies show steady progress in model design but leave a
+more basic question open: \emph{which past data should a model learn from} when
+the forecast is needed within hours, the record is short and interrupted, and
+only information already observed may be used? Where training periods have been
+compared, the forecasts were mostly daily or longer. How many cases each choice
+leaves without any forecast is seldom discussed.
+
+This study takes up that question for Hanoi. Nine ways of selecting history,
+ranging from recent windows to matching calendar periods, are tested with five
+models and refitted every day. To stay faithful to what is known at issue time,
+missing targets are left missing, lagged inputs look only backwards, and
+imputation is learned from training rows. Every score is reported together with
+the number of cases behind it. Because episodes can vanish inside an average, the
+pollution category is also forecast as a separate task, scored so that rare
+categories count as much as common ones. The answer offered here has clear
+bounds: it rests on a two-week test period and does not yet measure skill against
+persistence or the detection of individual episodes.
+
+\section{Data Preparation}\label{sec:data}
+\subsection{Data Overview}
+This study uses hourly \pmfine{} measurements from six monitoring stations in
+Hanoi, together with weather data for the same locations. The supplied project
+attributes the air-quality measurements to OpenAQ~\citep{openaq} and the weather
+variables to Open-Meteo~\citep{openmeteo}. The data span 10 December 2023 at
+13:00 to 9 December 2026 at 12:00, Hanoi time (UTC+7). They are stored in one
+CSV table, where each row represents a station at a particular hour. The table
+contains 157,680 rows and 13 fields: a timestamp, a station identifier, a
+\pmfine{} concentration and ten weather variables. Appendix~\ref{app:data-dictionary}
+describes the fields, their types and units.
+
+The six stations contribute to the machine-learning training data, while the
+forecasts are evaluated at Nhan Chinh (4946812) and Ocean Park (6123215). Ocean
+Park lies in the eastern Hanoi urban area~\citep{stationinventory}. Each time-series model
+uses only its own station's history. During the test period, 25 November-8
+December 2026, Nhan Chinh and Ocean Park have 336 and 334 observed hours out of
+336, respectively, giving the models a common period for comparison. Two other
+stations also have observations during this period; the original reason for
+selecting the evaluation pair is not recorded. Table~\ref{tab:stations} shows
+how observation periods and counts differ across all six stations. The CSV
+identifies the remaining four locations by ID only.
+\reporttable{stations}
+
+The two tasks ask different questions of the same history. Regression predicts
+\pmfine{} concentration one, two or three hours ahead; classification predicts
+the corresponding future six-level \pmfine{} NowCast-component category,
+calculated from up to 12 hours of concentrations. The latter describes one
+pollutant rather than the overall air-quality index. Machine-learning models
+use current and past concentrations, weather, station identity and calendar
+features; Section~\ref{sec:target} explains how the future targets are constructed.
+
+The record contains substantial gaps. Across the full snapshot, 66,488 rows
+(42.2\%) have an observed concentration and 91,192 (57.8\%) do not; boundary-layer
+height is missing in 38,274 rows (24.3\%). The remaining raw fields have no
+blank values. There are no duplicate station-timestamp pairs or negative
+concentrations in the CSV. Coverage varies over time and between stations
+(Figure~\ref{fig:eda-missing}), and no station provides three complete years of
+observations. In the development-period analysis, outages longer than a day
+account for 81\% of missing hours. The loader retains missing targets and
+standardizes timestamps; predictor imputation is fitted on training data.
+\resultfigure{eda/a1_completeness.png}{0.98}{Weekly share of hours with a \pmfine{} reading at each station in the development period through 24 November 2026. Light cells indicate low coverage.}{fig:eda-missing}
+
+Among the 65,180 observed development-period concentrations before 25 November
+2026, the median is 31.3~\unit{} and the interquartile range is
+19.0 to 49.3~\unit{}. Most readings are much lower than the largest values: the
+99th percentile is 159~\unit{} and skewness is 5.0
+(Figure~\ref{fig:eda-distribution}). Across the full snapshot the maximum is
+975~\unit{}; it is retained because the available data cannot establish whether
+it reflects an episode or a sensor problem. Weather variables have different
+shapes: for example, precipitation is zero in 73.1\% of development rows and
+has skewness 8.51, while temperature has a median of 25.5 and an interquartile
+range of 21.0 to 28.3 in the recorded units.
+\resultfigure{eda/a2_distribution.png}{0.98}{Development-period \pmfine{} distribution on raw and log scales and normal Q-Q comparison. The raw histogram is clipped at 200 for display.}{fig:eda-distribution}
+
+High-pollution categories are also rare. The two most severe categories account
+for 0.98\% of eligible hours in the development EDA. In the shared one-hour
+test subset, 47 of 95 cases are Moderate, with no Very bad or Hazardous cases;
+the three-hour subset contains one Very bad case and no Hazardous cases
+(Table~\ref{tab:support}). The sparse support makes performance on severe
+conditions difficult to judge, so category counts accompany Macro-F1.
+
+Weather is related to the pollution level, but its relationship with a short-term
+change is weaker in the exploratory analysis: the largest displayed absolute
+Spearman correlation with the next three-hour change is 0.10
+(Figure~\ref{fig:eda-correlation}). Some weather variables carry similar
+information, particularly wind speed and gusts (approximately 0.9) and
+temperature and pressure (approximately $-0.8$). These pooled associations can
+reflect differences between stations and seasons; they neither establish a causal
+relationship nor guarantee an improvement in forecasts. The strong correlations
+also suggest potential multicollinearity for linear models, although no
+variance-inflation diagnostic was performed.
+\resultfigure{eda/a7_corr.png}{0.98}{Development-period Spearman associations of weather with \pmfine{} level and subsequent three-hour change, and among weather variables. BLH denotes boundary-layer height.}{fig:eda-correlation}
+
+The hourly histories support a short-range forecasting comparison, but gaps,
+unequal station histories, rare severe categories and a two-week test at two
+locations constrain how widely the results can be applied. Chronological
+cutoffs, past-only lagged features and training-fitted imputation reduce the risk
+of leakage. The analysis assumes current weather and concentration readings are
+available at forecast time; provider latency and weather-data vintages were not
+reconstructed.
+
+OpenAQ aggregates measurements from monitoring providers, and the originating
+agencies, station-specific licences and original download procedure are not
+recorded in the snapshot. OpenAQ asks users to follow the providers' terms and
+attribution requirements~\citep{openaqterms}. Open-Meteo states that its API data
+are offered under CC BY 4.0 with attribution~\citep{meteolicence}. AQICN also
+provides an air-quality API~\citep{aqicn}, although its use for this dataset has
+not been established.
+
+\subsection{Exploratory data analysis}
+The following analysis uses the development period through 24 November 2026,
+before the test begins. It describes patterns in the available station-hours;
+differences in station coverage and serial dependence should be considered when
+interpreting them. Additional EDA figures are collected in
+Appendix~\ref{app:eda-figures}.
+
+Missing observations are concentrated in long outages. Although 60\% of gaps
+last at most three hours, gaps longer than a day account for 81\% of all missing
+hours (Figure~\ref{fig:eda-gaps}). The weekly coverage map in
+Figure~\ref{fig:eda-missing} also shows that the effective history differs by
+station. Filling every gap would create long stretches of artificial targets;
+the analysis therefore preserves missing concentration values and counts the
+observations available to each training window.
+\resultfigure{eda/a1_gaps.png}{0.98}{Development-period distribution of gap lengths and missingness by hour.}{fig:eda-gaps}
+
+Pollution changes with the calendar. In the development data, the median winter
+day is 11.6~\unit{} higher than the median warm-season day; daily patterns also
+vary by month (Figure~\ref{fig:eda-season}). The weekday-weekend difference is
+less clear: the estimated difference is 0.3~\unit{}, with a block-bootstrap
+interval of $-2.6$ to $3.4$~\unit{}. These patterns motivate seasonal and hourly
+features, but they do not imply that the same calendar window will be best in
+every year.
+\resultfigure{eda/a4_season_hour.png}{0.98}{Development-period distribution of daily means by month and average hourly patterns across months.}{fig:eda-season}
+
+Recent readings provide a strong starting point for short-range forecasts.
+Autocorrelation remains positive across several hours and shows a daily pattern
+(Figure~\ref{fig:eda-acf}). In a separate development-period persistence
+comparison, repeating the latest value gives MAE of 6.2, 10.0 and 12.3~\unit{}
+at one, two and three hours, respectively (Figure~\ref{fig:eda-naive}). This
+supports using recent lags and rolling summaries. It also makes persistence an
+important baseline for future model evaluation: those EDA errors are not a
+direct comparison with the report's shared test scores.
+\resultfigure{eda/a6_acf.png}{0.98}{Autocorrelation of the forecast stations and partial autocorrelation for an observed run in the development data.}{fig:eda-acf}
+\resultfigure{eda/a6_naive.png}{0.98}{Development-period persistence error by forecast horizon, alongside a same-hour-yesterday reference.}{fig:eda-naive}
+
+The stations share some variation but do not have interchangeable levels.
+After removing season and hour effects, the median between-station correlation
+is 0.62; the two forecast stations differ in daily level by a median of
+15.8~\unit{} in the EDA. Figure~\ref{fig:eda-stations} shows the shared and
+station-specific patterns. Pooling can increase the data available for
+machine learning, while retaining station identity allows the models to account
+for site differences. These differences could arise from local conditions or
+measurement characteristics, which the snapshot cannot disentangle.
+\resultfigure{eda/a8_stations.png}{0.98}{Development-period relationships among stations before and after adjustment for season and hour, with lagged correlations relative to station 4946812.}{fig:eda-stations}
+
+The choice of history is not just a choice of sample size. Across 47
+non-overlapping development targets, the median distribution distance to the
+next fortnight is 8.5 for the previous 30 days, 8.8 for the same season in the
+previous year and 14.4 for the previous 12 months
+(Figure~\ref{fig:eda-history}). Recent and season-matched samples can therefore
+both be plausible candidates, while a longer window can include less similar
+conditions. Similarity is not forecast accuracy, so the nine calendar strategies
+are compared using chronological validation rather than selected from this plot.
+\resultfigure{eda/a9_similarity.png}{0.98}{Development-period distribution distance between candidate training histories and the following fortnight; lower indicates greater similarity.}{fig:eda-history}
+
+Average behaviour can hide the episodes that matter most. In the development
+data, three-hour rises greater than 20~\unit{} occur in 5.7\% of eligible
+hours and falls of the same size in 5.8\%; their frequency varies by time and
+month (Figure~\ref{fig:eda-jumps}). Together with the right-tailed distribution
+in Figure~\ref{fig:eda-distribution} and the rare severe categories, this makes
+overall error an incomplete measure of usefulness. The results section therefore
+reports category support and forecast coverage as well as average scores.
+\resultfigure{eda/a12_jumps.png}{0.98}{Development-period frequency of three-hour rises and falls exceeding 20~\unit{}, by month and hour.}{fig:eda-jumps}
+
+Preprocessing can also make a forecast look better by using information that
+would not yet be available. In the illustrative development experiment,
+centred smoothing reduced apparent error by 16 to 35\% compared with a past-only
+trend (Figure~\ref{fig:eda-leakage}). The comparison illustrates the risk of
+future information; it is not an estimate of the final models' improvement. The
+implemented pipeline uses past-only features and training-fitted transformations.
+\resultfigure{eda/a15_leakage.png}{0.98}{Illustration of past-only and centred trend construction and their apparent forecast errors in a development experiment.}{fig:eda-leakage}
+
+Taken together, the EDA points to a practical trade-off: recent history is
+informative, but the record is incomplete and the rarest episodes carry the
+greatest uncertainty. Seasonal matching and pooling across stations can expand
+the candidate information, provided that their effect is tested rather than
+assumed. The subsequent comparison therefore varies the training calendar,
+preserves station identity, and interprets accuracy alongside coverage and
+class support. Persistence and episode-specific scoring remain useful extensions
+for a stronger operational assessment.
+
+\subsection{Data preprocessing and feature engineering}
+
+\subsubsection{Preprocessing pipeline overview}
+We convert hourly station records into a consistent
+hourly dataset with derived features and future concentration values. Figure~\ref{fig:preprocess-flow}
+shows the sequence: validate and align the data, construct features and future
+labels, select historical training rows, then augment and transform the numerical fields.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small, every node/.style={align=center},
+  box/.style={draw=VinBlue,rounded corners=3pt,fill=VinBlue!7,minimum width=3.8cm,minimum height=1.15cm,text width=3.6cm},
+  flow/.style={->,thick,draw=VinBlue}]
+\node[box] (raw) at (0,0) {\textbf{Raw data}\\Station, time,\\PM$_{2.5}$, weather};
+\node[box] (clean) at (4.8,0) {\textbf{Clean and align}\\Hourly grid; retain\\missing targets};
+\node[box] (feat) at (9.6,0) {\textbf{Engineer features}\\60 numeric inputs\\and future labels};
+\node[box] (select) at (9.6,-2.4) {\textbf{Select training}\\Historical pipeline;\\flag suspect rows};
+\node[box] (augment) at (4.8,-2.4) {\textbf{Augment}\\Interpolate high-\\target rows};
+\node[box] (transform) at (0,-2.4) {\textbf{Processed data}\\Impute, scale and\\encode station};
+\draw[flow] (raw) -- (clean); \draw[flow] (clean) -- (feat); \draw[flow] (feat) -- (select);
+\draw[flow] (select) -- (augment); \draw[flow] (augment) -- (transform);
+\end{tikzpicture}}
+\caption{Data preprocessing pipeline. Augmentation and transformations are fitted or applied to the selected training data.}\label{fig:preprocess-flow}
+\end{figure}
+
+\subsubsection{Data cleaning and missing-value treatment}
+\textbf{A consistent hourly timeline.} We convert all timestamps to Hanoi time,
+store station IDs as strings, and check that each station and hour has a unique
+record. We then place each station on an hourly grid. Without this alignment,
+the preceding row could be several hours old but still be treated as a one-hour
+lag. The supplied CSV contains no duplicate station and time pairs.
+
+\textbf{Missing concentration values.} We retain missing \pmfine{} values in
+the observed series and in the future labels. Of 157,680 station-hour rows,
+91,192 lack a concentration; the EDA shows that outages longer than a day
+account for 81\% of missing hours. Filling a long outage would replace a
+substantial period of unknown conditions with estimates. We therefore require
+the relevant observed concentrations when selecting eligible rows.
+
+\textbf{Short gaps in historical inputs.} A missing reading can also make
+several lag variables unavailable. We create a separate series that carries the
+last observed concentration forward for at most three hours, then derive lags at
+1, 2, 3 and 6 hours from it. The original concentration and future labels remain
+unchanged. Without these additional lags, a short interruption would remove
+recent context from several subsequent rows; the 24-hour observation count and
+missingness indicators retain information about coverage.
+
+\textbf{Invalid and suspicious values.} We convert negative and nonfinite
+concentrations to missing. For each daily cutoff, we also flag zeros, repeated
+identical values lasting at least six hours and isolated spikes more than
+50~\unit{} above both adjacent readings. We exclude a training row if its
+current or future target reading is flagged. At the first one-hour test cutoff,
+this rule removes 114 of 33,725 otherwise eligible rows. These checks limit the
+influence of suspicious readings; using a fixed upper threshold instead could
+also discard high values observed during pollution episodes. We compute the
+flags from history before the cutoff. The spike check uses the adjacent later
+reading within that history, and a flagged value may still appear in a lag
+because we construct features before filtering rows.
+
+\subsubsection{Feature engineering}
+We derive 60 numeric variables from concentration, time, weather and readings
+at neighbouring stations. Each group preserves a different aspect of the hourly
+record. Table~\ref{tab:feature-counts} summarizes the counts, and
+Appendix~\ref{app:engineered-features} gives the definitions.
+
+\textbf{Concentration history and change.} We retain the current value and
+construct lags at 1 to 6, 12, 24 and 48 hours. We also calculate rolling means
+and standard deviations over 6, 12 and 24 hours, differences, acceleration and
+the NowCast. Recent lags preserve the evolution immediately before an hour;
+longer lags and rolling summaries capture daily context and variability. Using
+only the current value would discard this history. We add the number of observed
+hours in the previous 24 hours to distinguish complete from sparse histories.
+
+\textbf{Calendar.} We encode hour, weekday and day of year with sine and cosine
+pairs. The cycle makes 23:00 and 00:00 adjacent, whereas a single numeric hour
+would place them at opposite ends of the scale. These six variables retain the
+time-of-day and seasonal patterns observed in the EDA without treating the raw
+timestamp as a continuous measurement.
+
+\textbf{Weather and accumulation.} We retain ten weather fields and derive
+wind components, ventilation, rainfall totals, dewpoint spread and recent
+weather trends. Wind components combine speed and direction; the ventilation
+proxy combines wind speed and boundary-layer height. The derived variables
+preserve information about combined or changing conditions that separate
+instantaneous readings do not describe directly. When wind or boundary-layer
+height is missing, the stagnation comparison evaluates to false, while the
+original numeric values remain missing for subsequent imputation.
+
+\textbf{Neighbouring stations.} At each hour, we calculate the mean, maximum
+and mean one-hour change among other stations, plus the difference between the
+local concentration and the neighbouring mean. The shared summaries describe
+conditions beyond one site; the difference identifies how far the local reading
+departs from those conditions. These fields use concurrent station readings.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Feature construction before encoding and standardization.}\label{tab:feature-counts}
+\begin{tabular}{lrrr}
+\toprule Group & Raw fields & Added & Final inputs \\
+\midrule
+Concentration and weather & 11 & 0 & 11 \\
+Derived numerical and calendar features & 0 & 49 & 49 \\
+Station identifier (categorical) & 1 & 0 & 1 \\
+Timestamp (index, not direct input) & 1 & 0 & 0 \\
+\midrule Total & 13 & 49 & 60 $+$ ID \\
+\bottomrule
+\end{tabular}
+\par\raggedright\footnotesize The count excludes missingness indicators and station one-hot columns, which are created during subsequent processing.\par
+\end{table}
+
+\subsubsection{Feature transformation}
+\textbf{Numerical variables.} After selecting and augmenting the training rows,
+we fill missing numeric values with the median estimated from that training set.
+The median is less affected by isolated extremes than the mean, so those extremes
+do not pull the replacement as strongly. We add indicators for variables missing
+when the imputer is fitted; without them, an imputed value would be indistinguishable
+from an observed value equal to the median. A training column with no observed
+values is retained and filled with zero. An indicator is created only for a
+column that is missing during fitting.
+
+We then standardize numeric values and missingness indicators using the training
+mean and standard deviation. Concentration, pressure and rainfall have different
+numerical scales; standardization makes their values comparable without changing
+the underlying ordering. We reuse the same fitted transformations for later rows.
+Fitting them again on later observations would allow future information to enter
+the preparation of the historical data. We do not apply a log transformation.
+
+\textbf{Station identity.} We represent the six station IDs with six binary
+columns. Treating an ID as a number would impose an arbitrary ordering and numeric
+distance between stations. One-hot encoding preserves the identity of each site
+without assigning such a relationship.
+
+\subsubsection{Training sample and augmentation}
+\textbf{Chronological selection.} For each day and horizon, we select rows using the chosen historical pipeline
+and require both the input time and target time to lie inside the selected periods. The target must also precede the daily cutoff. We require an observed
+current concentration, future concentration and future category; the category
+requires a valid future NowCast. Without these checks, a historical row could use
+a target outside the selected window or beyond the cutoff. We calculate the change
+$p_{t+h}-p_t$ relative to the current concentration for each eligible row.
+
+\textbf{High-concentration observations.} The concentration distribution has a
+long right tail, so high values appear less often than ordinary conditions. We
+select training rows whose future concentration is at or above the 90th
+percentile and interpolate each with one of its five nearest high-target rows.
+For neighbour search, we temporarily fill and standardize the selected feature
+values; if fewer than ten high-target rows are available, we skip augmentation.
+We append the synthetic rows before fitting the imputer and scaler. This increases
+the representation of high concentrations without copying the same rows exactly.
+The synthetic rows retain the source row's station ID, and we retain all 60
+numeric inputs.
+
+\subsubsection{Final preprocessed dataset}
+The feature frame has 157,680 rows and 60 numeric inputs before imputation;
+28.89\% of numeric cells are missing because the grid includes periods without
+observations. This is a different population from the eligible training rows.
+Table~\ref{tab:preprocess-before-after} makes the distinction using the first
+test cutoff, 25 November 2026, and the one-hour horizon. The one-year selection
+contains 33,725 eligible rows; the quality flags exclude 114. The remaining
+33,611 rows have 2.00\% missing numeric cells before imputation.
+
+The augmentation adds 3,364 synthetic rows. The resulting matrix has 36,975 rows
+and 95 columns: 60 numerical variables, 29 missingness indicators and six station
+indicators. It contains no missing or infinite values in this example. The number
+of indicators and eligible rows changes with the cutoff and horizon. Per-feature
+missing counts and fitted parameters for this example are reported in
+Appendix~\ref{app:engineered-features}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Before-after statistics for the first test cutoff and one-hour horizon. Raw and feature-frame counts cover the complete snapshot; matrix counts describe the selected training example.}\label{tab:preprocess-before-after}
+\begin{tabular}{p{0.35\linewidth}rrr}
+\toprule & Raw & Feature frame & Processed matrix \\
+\midrule
+Rows & 157,680 & 157,680 & 36,975 \\
+Fields / matrix columns & 13 & 60 $+$ ID & 95 \\
+Missing cells & 129,466 & 2,732,913 & 0 \\
+Missing cells (\%) & 6.32 & 28.89$^{a}$ & 0 \\
+Duplicate station-time keys & 0 & 0 & N/A \\
+Infinite numeric cells & 0 & 0 & 0 \\
+Negative PM$_{2.5}$ values & 0 & 0 & N/A \\
+\bottomrule
+\end{tabular}
+\par\raggedright\footnotesize $^{a}$ Numeric predictor cells only; the raw percentage uses all 13 fields. The processed matrix includes synthetic rows and omits explicit keys, so station-time checks do not apply.\par
+\end{table}
+
+\section{Problem Formulation}
+We study how air quality at a particular station may change over the next three
+hours. For each station and observation time, the objective is to estimate both
+the future \pmfine{} concentration and its corresponding air-quality category.
+The two outputs describe the same pollutant: one gives a numerical concentration,
+while the other expresses that concentration history as a category.
+
+\subsection{Input and output}
+\textbf{Input.} Let $s$ denote a station and $t$ the forecast issue time. We
+collect the 60 numerical variables available at that time in
+\begin{equation}
+ \mathbf{x}_{s,t}=\left(p_{s,t},\;\mathbf{p}_{s,t}^{\mathrm{hist}},\;
+ \mathbf{w}_{s,t},\;\mathbf{c}_{t},\;\mathbf{n}_{s,t}\right)
+ \in(\mathbb{R}\cup\{\mathrm{NA}\})^{60},
+\end{equation}
+where $p_{s,t}$ is the current concentration, $\mathbf{p}_{s,t}^{\mathrm{hist}}$
+contains features derived from its history, $\mathbf{w}_{s,t}$ represents
+weather and derived weather variables, $\mathbf{c}_{t}$ contains cyclical
+calendar variables, and $\mathbf{n}_{s,t}$ summarizes neighbouring stations.
+The vector also includes coverage information derived from the concentration
+history. Missing numerical values are denoted by $\mathrm{NA}$. Let
+$\mathbf{e}_{s}$ be the six-element one-hot station identifier and let
+$T_d$ be the imputation and scaling transformation fitted at the daily cutoff
+$d$. The processed input is
+\begin{equation}
+ \mathbf{z}_{s,t}=\left[T_d(\mathbf{x}_{s,t}),\;\mathbf{e}_{s}\right]
+ \in\mathbb{R}^{m_d},
+\end{equation}
+where $m_d$ includes the numerical variables, missingness indicators and station
+indicators. Each pipeline selects eligible historical data to fit the transformation and
+the prediction functions, as described in Section~\ref{sec:methodology}. Section~\ref{sec:data} describes
+how the input variables are constructed.
+
+\textbf{Output.} For each horizon $h\in\{1,2,3\}$, we produce a concentration
+estimate $\widehat p_{s,t+h}$ and a category $\widehat c_{s,t+h}$. The complete
+mapping is
+\begin{equation}
+ \mathbf{z}_{s,t}\longmapsto
+ \left\{\left(\widehat p_{s,t+h},\widehat c_{s,t+h}\right):
+ h\in\{1,2,3\}\right\}.
+\end{equation}
+For example, an issue time of 07:00 yields an output pair for 08:00, 09:00
+and 10:00.
+
+\subsection{Concentration prediction and classification}\label{sec:target}
+\textbf{Concentration prediction.} For each horizon $h$, the target change is
+$\Delta p_{s,t,h}=p_{s,t+h}-p_{s,t}$. A function $f_{d,h}$ fitted at cutoff $d$
+for horizon $h$ maps the
+processed input to an estimated change; we add this change to the current
+concentration:
+\begin{equation}
+ \widehat{\Delta p}_{s,t,h}=f_{d,h}(\mathbf{z}_{s,t}),\qquad
+ \widehat p_{s,t+h}=\max\!\left(0,\;p_{s,t}+\widehat{\Delta p}_{s,t,h}\right).
+\end{equation}
+The output $\widehat p_{s,t+h}$ is a numerical concentration in \unit{}. For
+example, if the current concentration is 40~\unit{} and the estimated change
+is $+5$~\unit{}, the resulting estimate is 45~\unit{}.
+
+\textbf{Classification.} A concentration such as 45~\unit{} gives a precise
+numerical estimate, while a category communicates the level of air quality in
+terms that are easier to interpret. We use six ordered categories based on the
+Vietnam Air Quality Index (VN\_AQI) guidance issued with Decision
+1459/QD-TCMT~\citep{vnaqi2019}. Its scale associates index ranges with air-quality
+levels, colours and health guidance; higher index values indicate greater
+pollution concern.
+
+Let $\mathcal{N}$ denote the project's NowCast
+calculation and $q$ the mapping from a NowCast concentration to one of the six
+categories in Table~\ref{tab:problem-categories}. For horizon $h$, we form a
+12-hour sequence ending at $t+h$, using observed readings through $t$ and
+estimated readings after $t$. If $\widetilde p_{s,\tau}=p_{s,\tau}$ for
+$\tau\leq t$ and $\widetilde p_{s,\tau}=\widehat p_{s,\tau}$ for $t<\tau\leq t+h$,
+the category output is
+\begin{equation}
+ \widehat c_{s,t+h}=
+ q\!\left(\mathcal{N}\left(\widetilde p_{s,t+h-11},\ldots,
+ \widetilde p_{s,t+h}\right)\right),\qquad
+ \widehat c_{s,t+h}\in\{0,1,2,3,4,5\}.
+\end{equation}
+Thus the second and third horizon categories use earlier estimated concentrations
+from the same path. The output describes the \pmfine{} component rather than
+the overall index for all pollutants.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Six categories used for the \pmfine{} NowCast-based index, with interpretation adapted from VN\_AQI guidance~\citep{vnaqi2019}.}\label{tab:problem-categories}
+\begin{tabularx}{\linewidth}{cllX}
+\toprule Code & Index & Category & General interpretation \\
+\midrule
+0 & 0 to 50 & Good & Good air quality, with low health concern. \\
+1 & 51 to 100 & Moderate & Generally acceptable; sensitive people may be affected. \\
+2 & 101 to 150 & Poor & Sensitive groups may experience health effects. \\
+3 & 151 to 200 & Bad & Health effects may extend to the general population. \\
+4 & 201 to 300 & Very bad & More serious health effects are possible for everyone. \\
+5 & 301 to 500 & Hazardous & Emergency level of health concern for the population. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The guidance describes health effects for the overall VN\_AQI; our category
+uses the \pmfine{} component alone. We calculate the observed category in the
+same way using observed concentrations. Appendix~\ref{app:nowcast} gives the
+weighting and index conversion used in this project.
+
+\section{Methodology}\label{sec:methodology}
+We construct nine forecasting pipelines that differ in how they select historical
+training data. Each applies the data preparation in Section~\ref{sec:data} and
+the prediction tasks in Section~\ref{sec:target}. This design examines whether
+recent continuous history or observations from matching calendar periods provide
+more useful training data for short-term \pmfine{} forecasting.
+The question is a trade-off between \emph{recency}, \emph{seasonal relevance}
+and \emph{sample size}. A short recent window follows current conditions but
+contains fewer observations. A longer window includes more history and seasons,
+but may also include conditions that differ from the forecast period. Matching
+calendar periods narrows the temporal context, at the cost of discarding much
+of the available record. The comparison tests these choices empirically rather
+than assuming that one selection principle is always preferable.
+
+\subsection{Design of the nine pipelines}
+The nine pipelines use three selection principles. The first four take continuous
+windows of different lengths, allowing us to examine how the amount and recency of
+history affect the result. The next two select matching days or weeks from earlier
+months to compare narrow and broader monthly samples. The last three select
+matching days, weeks or months from earlier years to examine seasonal matching at
+different levels of temporal detail. Table~\ref{tab:calendars} defines each
+pipeline and its purpose.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The nine pipelines and their historical training selections.}\label{tab:calendars}
+\begin{tabularx}{\linewidth}{l p{0.36\linewidth} X}
+\toprule
+Pipeline & Historical observations selected & Purpose \\
+\midrule
+W1M & Previous 1 month & Emphasize the most recent conditions. \\
+W3M & Previous 3 months & Broaden the recent sample. \\
+W1Y & Previous 1 year & Include recent history across seasons. \\
+W3Y & Previous 3 years & Include the longest permitted history. \\
+M\_DAY & Matching calendar day in each previous month. & Compare narrow monthly samples. \\
+M\_WEEK & Week containing each monthly matching date. & Add context around monthly matches. \\
+Y\_DAY & Matching calendar day in each previous year. & Select closely matched annual dates. \\
+Y\_WEEK & Week containing each yearly matching date. & Add context around annual matches. \\
+Y\_MONTH & Month containing each yearly matching date. & Include a broader seasonal sample. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Continuous-history pipelines.} W1M uses the most recent month, while
+W3M expands the window to include the preceding three months. Comparing them
+examines whether additional recent observations are useful. W1Y extends the
+selection to a full annual cycle, and W3Y allows up to three years of history.
+The W1Y and W3Y comparison examines whether older observations provide useful
+information beyond the most recent year. These comparisons change several
+properties at once, including sample size, recency and seasonal coverage; they
+do not isolate a causal effect of training length.
+
+\textbf{Monthly matching pipelines.} M\_DAY selects the calendar day containing
+the corresponding date in each earlier month, whereas M\_WEEK selects the
+Monday-to-Sunday week containing that date. For a cutoff on 25 November 2026,
+the first monthly anchor is 25 October 2026: M\_DAY selects that day and
+M\_WEEK selects 19 to 25 October. The two pipelines use the same anchors but
+different block widths. Their comparison asks whether the additional hours
+surrounding each matching day improve the usefulness of the training sample.
+
+\textbf{Yearly matching pipelines.} Y\_DAY, Y\_WEEK and Y\_MONTH use the
+corresponding date in previous years as their anchors. With the same 25 November
+2026 cutoff, the first anchor is 25 November 2025: the three pipelines select
+that day, its Monday-to-Sunday week, or November 2025, respectively. They retain
+historical observations near the same time of year while varying the amount of
+context around each anchor. Y\_DAY prioritizes a close calendar match;
+Y\_WEEK and Y\_MONTH progressively trade that specificity for more observations.
+
+We rebuild the selected periods at the start of each forecast day. Monthly
+matches use up to 36 earlier monthly anchors; yearly matches use up to three
+earlier yearly anchors. Weeks run from Monday through Sunday. All periods are
+restricted to the three years before the daily cutoff, and the available
+observations determine the actual sample size. Figure~\ref{fig:calendar}
+illustrates the resulting selections at the first test cutoff.
+\resultfigure{training_calendar.png}{0.98}{Historical periods selected by the nine pipelines at the first test cutoff.}{fig:calendar}
+
+The requested period and the observed sample are different quantities. For
+example, at the first test cutoff, W1Y contains 8,406 observed \pmfine{} hours
+at Nhan Chinh and 8,531 at Ocean Park, whereas Y\_DAY contains 24 at each site
+(Table~\ref{tab:training-support}). These are observed hours before
+horizon-specific eligibility and quality filtering. The machine-learning
+training sample pools eligible rows from all six stations, so the two station
+counts are examples rather than the complete training-set size.
+
+Let $S_k(d)$ denote the periods selected by pipeline $k$ at daily cutoff $d$.
+For a forecast horizon $h$, a historical example with origin $t$ is eligible
+when
+\begin{equation}
+ t\in S_k(d),\qquad t+h\in S_k(d),\qquad t+h<d.
+\end{equation}
+We additionally require the current concentration, future concentration and
+future category to be observed. Thus both the input and its target belong to
+the selected history and precede the cutoff. A pipeline is evaluated for a
+particular day and horizon when at least 30 eligible training rows remain after
+screening. The data used to construct lagged context may precede a selected
+period, provided they are available at the historical input time.
+The two membership conditions also exclude examples that start near the end of
+a selected block but have their target outside the selected periods. Since
+$S_k(d)$ is a union of blocks, the check is applied to that union; it does not
+require origin and target to belong to the same individual block.
+
+\subsection{Forecasting procedure}
+For every eligible pipeline, day and horizon, we use the same 60 numerical
+features and station indicators. We screen suspicious training readings, add
+interpolated high-concentration examples, and fit imputation and scaling on the
+selected training data as described in Section~\ref{sec:data}. Each forecast
+estimates the change from the current concentration; the predicted change is
+added to the current reading and clipped at zero. The resulting three-hour
+concentration path is converted to \pmfine{} categories using the NowCast-based
+mapping in Section~\ref{sec:target}.
+
+We fit a separate change-prediction function for each pipeline, day and horizon.
+For a selected training set $\mathcal{D}_{k,d,h}$ of $n$ rows, let
+$\Delta_i=p_{i,t+h}-p_{i,t}$ be the observed change and $\mathbf z_i$ the
+processed input. The training target is the change rather than the absolute
+concentration.
+
+\textbf{XGBoost.} We use gradient-boosted regression trees with the absolute-error
+objective (\code{reg:absoluteerror})~\citep{xgboost}. Its data-loss term for a
+change-prediction function $f$ is
+\begin{equation}
+ \mathcal L_{\mathrm{abs}}(f)=\frac{1}{n}
+ \sum_{i=1}^{n}\left|\Delta_i-f(\mathbf z_i)\right|.
+\end{equation}
+The absolute loss measures the magnitude of each error without squaring it,
+which reduces the relative weight of large residuals compared with squared error.
+We use the histogram tree method, row subsampling of 0.9, column subsampling of
+0.9 and random seed 42. We tune the number of boosting rounds, maximum tree depth
+and learning rate over the six configurations in Table~\ref{tab:xgb-grid}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{XGBoost hyperparameter configurations evaluated on the W1Y validation period.}\label{tab:xgb-grid}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule Configuration & Boosting rounds & Maximum depth & Learning rate \\
+\midrule
+1 & 80 & 4 & 0.05 \\
+2 & 200 & 4 & 0.05 \\
+3 & 400 & 4 & 0.03 \\
+4 & 200 & 3 & 0.05 \\
+5 & 200 & 6 & 0.05 \\
+6 & 400 & 6 & 0.02 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We fit each configuration on W1Y at each validation cutoff and horizon, then
+choose the configuration with the lowest mean absolute concentration error over
+the available validation predictions. We use that selected configuration for
+all nine pipelines. Selection is performed before test evaluation.
+
+\textbf{Random Forest.} We fit 80 regression trees using bootstrap samples,
+maximum depth 12, minimum two samples per leaf, square-root feature sampling and
+random seed 42~\citep{sklearn-ensemble}. Each tree uses squared-error impurity
+to select splits and predicts the mean target change within its terminal leaf.
+For a node $A$, its impurity is
+\begin{equation}
+ I(A)=\frac{1}{|A|}\sum_{i\in A}(\Delta_i-\overline{\Delta}_A)^2,
+\end{equation}
+where $\overline{\Delta}_A$ is the mean change in the node. Averaging the 80
+tree outputs gives the Random Forest estimate of the concentration change.
+
+\textbf{K-nearest neighbours.} We use seven neighbours and inverse-distance
+weighting in the processed feature space~\citep{sklearn-knn}. For nonzero
+distances $d_i$ to the selected neighbours $N_7(\mathbf z)$, the estimated change is
+\begin{equation}
+ \widehat{\Delta}(\mathbf z)=
+ \frac{\sum_{i\in N_7(\mathbf z)} d_i^{-1}\Delta_i}
+ {\sum_{i\in N_7(\mathbf z)} d_i^{-1}}.
+\end{equation}
+KNN stores the selected training examples and predicts by distance-weighted
+averaging; it does not optimize a separate parametric training loss. Exact
+distance-zero matches are handled by the implementation as exact matches.
+
+\textbf{Ensemble.} The fourth method averages the XGBoost and Random Forest
+concentration forecasts with equal weights:
+\begin{equation}
+ \widehat p^{\mathrm{ens}}_{s,t+h}=
+ \frac{\widehat p^{\mathrm{XGB}}_{s,t+h}+
+       \widehat p^{\mathrm{RF}}_{s,t+h}}{2}.
+\end{equation}
+The two component concentrations are clipped at zero before averaging. We do
+not fit a separate loss or learn ensemble weights. Category outputs are derived
+from each resulting concentration path using the mapping in
+Section~\ref{sec:target}; no separate classification loss is fitted.
+
+The persistence reference repeats the current concentration at all three
+horizons and retains the current category. It establishes the error and category
+agreement obtained without estimating a change. Saved ARIMA and SARIMA results
+from the earlier experiment are also compared on test keys shared with the
+current predictions; their historical forecasts were generated using the earlier
+experiment's preparation and should be interpreted in that context.
+
+\subsection{Chronological evaluation}
+We validate on 11 to 24 November 2026 and test on 25 November to 8 December
+2026. On each day, training is rebuilt using a midnight cutoff; forecasts are
+issued at 01:00, 07:00, 13:00 and 19:00 Hanoi time for one, two and three
+hours ahead. As evaluation moves forward, observations from an earlier test day
+can enter later training selections once they precede the new cutoff.
+
+For each pipeline and method, we calculate concentration error and category
+performance separately at each horizon over the available station and issue-time
+observations. We then average the available horizon scores and select a pipeline
+and method separately for each task on validation: minimum MAE for concentration
+and maximum Macro-F1 for categories. The category score averages F1 over the
+classes present in the corresponding observed outcomes. Test observations are
+used to report the selected configurations. The same validation period is used
+for XGBoost tuning and configuration selection.
+
+The nine pipelines and four forecasting methods form 36 combinations. Each
+produces a concentration and a category at three horizons when the required
+training and target observations are available.
+
+Section~\ref{sec:results} reports the saved results of the earlier 18-pipeline
+experiment separately.
+
+\section{Results}\label{sec:results}
+\subsection{Training, validation and test split}
+We divide the observations chronologically to reflect the order in which they
+become available. The validation and test periods each cover 14 consecutive
+days. For each forecast day, the training data consist of eligible historical
+observations selected by the pipeline before that day's midnight cutoff.
+Table~\ref{tab:temporal-split} summarizes the roles of the three sets.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Chronological data split for the final experimental protocol.}\label{tab:temporal-split}
+\begin{tabularx}{\linewidth}{l p{0.31\linewidth} X}
+\toprule Set & Period & Role \\
+\midrule
+Training & Historical periods before each daily cutoff & Fit the data transformations and prediction functions. \\
+Validation & 11 to 24 November 2026 & Tune XGBoost and select pipeline and prediction method. \\
+Test & 25 November to 8 December 2026 & Report performance on later observations. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The training period is rebuilt for every day and pipeline, rather than fixed
+once for the whole experiment. For example, on 25 November, W1Y selects the
+preceding year, while W1M selects the preceding month. Both input and target
+times must lie in the selected history and the target must precede the cutoff.
+As the cutoff advances, earlier validation or test observations may enter a
+later day's training set once they are historical. At each issue time, forecasts
+are evaluated one, two and three hours ahead at Nhan Chinh and Ocean Park.
+
+The metrics and results below describe the saved earlier experiment, whose
+validation used 11, 18 and 24 November 2026. Its test period is the same as
+the one in Table~\ref{tab:temporal-split}.
+
+\subsection{Metrics and common-observation comparison}
+For $n$ eligible observations, regression metrics include
+\begin{align}
+ \operatorname{MAE}&=\frac1n\sum_{i=1}^{n}|y_i-\widehat y_i|,\\
+ \operatorname{RMSE}&=\sqrt{\frac1n\sum_{i=1}^{n}(y_i-\widehat y_i)^2},\\
+ R^2&=1-\frac{\sum_i(y_i-\widehat y_i)^2}{\sum_i(y_i-\bar y)^2}.
+\end{align}
+MAE is primary, with lower values preferred. Station-macro MAE, which averages
+station-level MAEs, is also exported. Pooled MAE and station-macro MAE have
+different weighting when station sample counts differ.
+
+For classification, the primary metric is
+\begin{equation}
+ \operatorname{MacroF1}=\frac1{|C|}\sum_{k\in C}
+ \frac{2\operatorname{TP}_k}{2\operatorname{TP}_k+\operatorname{FP}_k+\operatorname{FN}_k},
+\end{equation}
+where $C$ is the set of categories actually present in the comparison subset.
+Undefined class contributions are assigned zero. Accuracy, balanced accuracy,
+weighted F1 and Macro-F1 over all six fixed categories are secondary outputs.
+Because the actual-present label set changes with horizon, comparisons are most
+direct within a horizon.
+
+Primary metrics use the intersection of station-origin-horizon keys available
+across estimable combinations within each split. All-available metrics retain
+each combination's own keys and are reported separately; their sample sizes
+are not necessarily identical across models. An unavailable fit is recorded as
+missing, not assigned a score of zero.
+
+
+\subsection{Coverage and unavailable fits}
+\reporttable{coverage}
+All 90 combinations have predictions somewhere in each split. However, eight
+yearly-day ARIMA/SARIMA fit-day records on 30 November, 1 December and
+2 December lack the minimum selected observed hours. Consequently, shared test
+coverage falls to 95, 96 and 95 keys at one, two and three hours, respectively.
+Each horizon excludes 16 otherwise-valid keys. Nominal test scheduling allows
+112 station-origin keys per horizon; target availability already reduces this
+to 111 keys at one and three hours before the common intersection is applied.
+
+The exclusions remove several high-concentration cases. Shared comparisons
+control the evaluation sample but are conditional on a subset that can
+underrepresent severe events. They should be read with all-available scores
+rather than treated as a complete operational test.
+
+\subsection{Validation-selected configurations}
+Validation selects \code{Y_MONTH}/XGBoost for regression, with mean validation
+MAE 8.593~\unit{}. Its shared-test MAEs are 5.586, 9.881 and 10.048~\unit{},
+giving an unweighted horizon mean of 8.505~\unit{}.
+Its shared-test RMSEs are 7.349, 13.373 and 14.045~\unit{}, and its $R^2$
+values are 0.907, 0.729 and 0.733, respectively.
+\reporttable{selected_reg}
+
+For classification, validation selects \code{W1M}/ARIMA with mean validation
+Macro-F1 0.814. Shared-test Macro-F1 is 0.905, 0.783 and 0.572 across horizons,
+with an unweighted mean of 0.753. The corresponding accuracies are 0.905,
+0.823 and 0.758. These accuracy values do not establish reliable performance
+on the rarest categories.
+\reporttable{selected_class}
+
+All-available regression MAEs increase to 5.855, 10.679 and 12.554~\unit{}.
+Classification all-available Macro-F1 is 0.929, 0.828 and 0.772. The direction of
+a coverage effect differs across metrics: classification label composition
+also changes, with five actual categories at every all-available horizon.
+Therefore, the all-available and shared Macro-F1 differences cannot be
+attributed solely to harder or easier observations.
+
+For context, the lowest \emph{observed test} mean MAE among all configurations is
+8.198~\unit{} for \code{W3Y}/XGBoost. The highest observed test mean Macro-F1 is
+0.778 for \code{W3M}/ARIMA. These are descriptive test rankings, not alternative
+validation selections or evidence of a statistically significant advantage.
+
+\subsection{History length and calendar granularity}\label{sec:history}
+XGBoost mean shared-test MAE is 8.207~\unit{} with a one-year trailing window
+and 8.198~\unit{} with a three-year requested window. The difference is about
+0.009~\unit{} and does not establish a reliable benefit from the longer window.
+Actual additional data are also station dependent: at the first test cutoff,
+station 4946812 contributes 8,406 observed hours to W1Y versus 11,786 to W3Y,
+whereas station 6123215 contributes 8,531 versus 8,902.
+\reporttable{training_support}
+
+Monthly-week training improves mean regression MAE over monthly-day training
+for all three machine-learning models. For example, XGBoost MAEs change from
+6.738/11.450/11.553 to 5.812/8.849/10.979~\unit{} across the three horizons.
+Broader yearly-month training improves mean classification Macro-F1 over
+yearly-day training for all five models. These patterns are consistent with
+the increased observed support of wider blocks, but do not isolate a causal
+effect of block width: sample size, recency and composition all change.
+
+The yearly-day strategy is especially fragile. At the first cutoff, each
+forecast station has only 24 selected observed hours. Yearly-day XGBoost
+regression MAEs are 9.552, 15.708 and 16.708~\unit{}, while yearly-day KNN
+classification Macro-F1 is 0.390, 0.305 and 0.273. Such sparse samples provide
+little support for generalizing date-specific patterns.
+\resultfigure{model_scores.png}{0.98}{Shared-test model scores across calendars and horizons. Interpret regression and classification on their respective scales and compare classification within each horizon.}{fig:scores}
+
+Across the nine strategies, the mean test MAE of a given model varies by a median
+of 9.6~\unit{}, whereas changing the model under a given strategy varies it by a
+median of 3.2~\unit{} (Figure~\ref{fig:history}). The relationship is nonlinear.
+With 24 observed hours per forecast station, MAE lies between 14.0 and
+22.4~\unit{}; from about 600 to more than 10,000 hours it remains between 8.2 and
+9.5~\unit{} for every model except nearest neighbors. The contrast is driven by
+very sparse selections. Excluding the same-day yearly strategy lowers the share of the total sum of squares in mean MAE explained by the main effect of history from 77\% to 28\%, and raises that of the model from 12\% to 58\%. A selection rule should therefore secure enough
+observed data before it seeks seasonal similarity.
+\resultfigure{history_effect.png}{0.85}{Mean one- to three-hour test MAE on shared cases against the observed training hours that each selection strategy provides per forecast station at the first test date. Machine-learning models additionally pool rows from other stations.}{fig:history}
+
+\subsection{Calendar similarity and forecast behavior}
+The descriptive block comparisons use 18 November 2026 as the reference date,
+with matching hours in earlier calendar blocks and a development-data cutoff of
+25 November 2026. They are descriptive diagnostics
+and do not enter the model-selection criterion. Median paired-hour Spearman
+correlations are 0.029 for monthly-day blocks and 0.038 for monthly-week blocks.
+Only four, six and six valid station/block correlations are available for
+yearly day, week and month matching, respectively. These weak and sparse
+comparisons do not demonstrate stable calendar repetition.
+\resultfigure{monthly_similarity.png}{0.95}{Monthly matching-block similarity diagnostics. Near-zero median correlations do not support a strong historical-copy forecasting rule.}{fig:monthly}
+\resultfigure{yearly_similarity.png}{0.95}{Yearly matching-block similarity diagnostics. The small number of valid comparisons limits conclusions about annual repetition.}{fig:yearly}
+
+\resultfigure{forecast_trace.png}{0.98}{Observed and predicted concentration traces produced by the project analysis. Individual episodes illustrate forecast behavior; aggregate comparisons remain conditional on the reported coverage.}{fig:trace}
+
+\subsection{Category imbalance}
+\reporttable{class_support}
+Only four categories are present in the shared one- and two-hour tests, and five
+in the three-hour test. The very-bad category has zero, zero and one observation,
+while the hazardous category is absent at every horizon. The confusion matrices
+in Figure~\ref{fig:confusion} should therefore be interpreted with the support
+table. A high pooled accuracy can coexist with weak information about severe
+pollution. The decline in Macro-F1 across horizons reflects both forecast
+difficulty and a changing set of categories included in the average.
+\resultfigure{class_confusion.png}{0.95}{Project classification confusion matrices. Rare or absent categories prevent a complete assessment of severe-event classification.}{fig:confusion}
+
+\subsection{Interpretation, limitations and future work}
+The results favor neither an unrestricted ``more history is always better'' rule
+nor a general claim that exact calendar matching is superior. Continuous windows
+and broader matched blocks can provide useful support, while exact annual-day
+samples are often too small for the models and station histories available here.
+The preferred setting also depends on the target: validation chooses a
+yearly-month tree model for concentration regression and a recent-window
+autoregressive model for category prediction.
+
+Several limits define the scope of these findings. First, the two forecast
+stations and short rolling test do not establish performance across all Hanoi
+locations, seasons or years. Second, requested lookback length is confounded
+with actual station coverage. Third, shared-key exclusions remove severe events,
+and actual-present Macro-F1 omits absent categories. Fourth, closely spaced
+origins and horizons are temporally dependent; 270 metric rows are not 270
+independent experiments. No confidence intervals, dependence-aware hypothesis
+tests or significance claims are supplied.
+
+The protocol also lacks persistence and historical-copy baselines. It therefore
+cannot quantify improvement over these simple operational references. Pooled
+machine learning and station-specific time-series models use different spatial
+information, while the latter do not receive the weather covariates supplied to
+machine learning. Comparisons assess these complete configured methods rather
+than isolating model architecture alone. Weather vintages, provider reporting
+delays and sensor quality were not independently reconstructed. These issues
+limit claims about real-time deployment even when the time-index leakage checks
+pass.
+
+Future work should extend rolling validation across multiple seasons, increase
+station coverage, add persistence and simple seasonal baselines, evaluate
+reconstructed issue-time data, and estimate uncertainty using time-block methods.
+Severe-event evaluation needs enough observed cases to support category-specific
+precision and recall. Feature ablations and experiments matching training sample
+size across calendars would help distinguish data quantity from calendar effects.
+
+\section{Conclusion}
+\subsection{Take-home message}
+The main lesson is that model choice and historical data selection must be
+evaluated together: a long requested history or an exact matching date is not
+automatically useful when observations are sparse. Coverage and class support
+must accompany any reported prediction score.
+
+\subsection{Main findings and project lessons}
+This project provides a reproducible comparison of 18 calendar-based forecasting
+pipelines, five model families and three short-term horizons. Validation selects
+yearly-month XGBoost for regression and trailing-one-month ARIMA for
+classification, with mean shared-test scores of 8.505~\unit{} MAE and 0.753
+Macro-F1. Broader matched blocks generally improve on sparse yearly-day samples,
+but the near-equal one- and three-year XGBoost errors do not support a reliable
+advantage from requesting the longest history. Training support, evaluation
+coverage and category composition are central to interpreting these comparisons.
+
+
+The practical lessons are to enforce historical cutoffs when building features
+and labels, fit preprocessing only on eligible training data, use validation
+rather than test rankings for selection, and preserve missing-fit logs alongside
+performance tables. Reproducible code and complete tables make these choices auditable. Next steps are to extend coverage and add simple baselines.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem[Vietnam Environment Administration(2019)]{vnaqi2019} Vietnam Environment Administration, ``Technical guidance on calculation and publication of the Vietnam Air Quality Index,'' Decision 1459/QD-TCMT, 12 November 2019, Tables 1, 2 and 4. \url{https://cem.gov.vn/storage/news_file_attach/QD%201459%20TCMT%20ngay%2012.11.2019%20AQI.pdf}.
+\bibitem[VietnamPlus(2026a)]{vietnamplus2026} H. Vo and V. Vo, interview on expanding Hanoi's air-quality monitoring network (in Vietnamese), VietnamPlus, 10 December 2026. \url{https://www.vietnamplus.vn/ha-noi-day-manh-mo-rong-mang-luoi-quan-trac-kiem-soat-o-nhiem-khong-khi-post1153412.vnp}.
+\bibitem[VnExpress(2025)]{vnexpress2025} VnExpress International, ``Hanoi warns residents to limit outdoor activity as air quality plunges,'' 3 December 2025. \url{https://e.vnexpress.net/news/news/environment/hanoi-warns-residents-to-limit-outdoor-activity-as-air-quality-plunges-4989253.html}.
+\bibitem[Government News(2026)]{hanoiair2026} Vietnam Government Electronic Newspaper, report on Hanoi's HanoiAir forecasting pilot (in Vietnamese), 9 January 2026. \url{https://thanglong.chinhphu.vn/ha-noi-di-truoc-mot-buoc-trong-quan-ly-khong-khi-voi-he-thong-hanoiair-103260109162144035.htm}.
+\bibitem[Zeng et al.(2026)]{zeng2026} L. Zeng, R. Dong, M. Yuan, L. Jing and S. Jiao, ``Evaluating deep learning time series models for PM2.5 forecasting across diverse horizons,'' iScience, vol. 29, no. 2, article 114770, 2026. \url{https://doi.org/10.1016/j.isci.2026.114770}.
+\bibitem[VietnamPlus(2026b)]{vnepisode2026} T. Nguyen, report on the recurring Hanoi pollution episode (in Vietnamese), VietnamPlus, 2 December 2026. \url{https://www.vietnamplus.vn/o-nhiem-khong-khi-tai-dien-ha-noi-doi-mat-ap-luc-kiem-soat-nguon-phat-thai-post1151893.vnp}.
+\bibitem[TTXVN(2026)]{baotintuc2026} Vietnam News Agency, report on continuing urban air pollution (in Vietnamese), 3 December 2026. \url{https://baotintuc.vn/thoi-tiet-bat-loi-khien-o-nhiem-khong-khi-tai-cac-do-thi-tiep-dien-post1407945.html}.
+\bibitem[VTV(2026)]{vtv2026} Vietnam Television, report on rising respiratory admissions in Hanoi (in Vietnamese), 5 December 2026. \url{https://vtv.vn/o-nhiem-khong-khi-tai-ha-noi-gia-tang-benh-nhan-nhap-vien-do-benh-ho-hap-100261204202817827.htm}.
+\bibitem[Nhung et al.(2022)]{nhung2022} N. T. T. Nhung, E. Jegasothy, N. T. K. Ngan, N. X. Truong, N. T. N. Thanh, G. B. Marks and G. G. Morgan, ``Mortality burden due to exposure to outdoor fine particulate matter in Hanoi, Vietnam: Health impact assessment,'' International Journal of Public Health, vol. 67, article 1604331, 2022. \url{https://doi.org/10.3389/ijph.2022.1604331}.
+\bibitem[U.S. Environmental Protection Agency(n.d.)]{epaalerts} U.S. Environmental Protection Agency, ``Patient Exposure and the Air Quality Index,'' reporting 2005 BRFSS findings from Wen et al. (2009). \url{https://www.epa.gov/ozone-pollution-and-your-patients-health/patient-exposure-and-air-quality-index}. Accessed 10 December 2026.
+\bibitem[Pham et al.(2023)]{pham2023} T. Pham Thi Quynh, T. Nguyen Viet, H. Duong Thi and K. Hoang Manh, ``Enhancing air quality prediction accuracy using hybrid deep learning,'' International Journal of Environmental Science and Development, vol. 14, no. 2, 2023. \url{https://doi.org/10.18178/ijesd.2023.14.2.1428}.
+\bibitem[Dien Tu Ngay Nay(2025)]{geoi2025} Dien Tu Ngay Nay, report on the VNU-UET air-pollution forecasting system (in Vietnamese), 7 November 2025. \url{https://dientungaynay.vn/giao-duc/truong-dai-hoc-cong-nghe-phat-trien-he-thong-du-bao-o-nhiem-khong-khi-bang-ai}.
+\bibitem[Li et al.(2025)]{li2025} J. Li, J. Chen, R. You and Q. He, ``PM2.5 concentration prediction: ultrahigh spatiotemporal resolution achieved by combining machine learning and low-cost sensors,'' Sensors, vol. 25, no. 17, article 5527, 2025. \url{https://doi.org/10.3390/s25175527}.
+\bibitem[Meesang et al.(2026)]{meesang2026} W. Meesang, E. Baothong, K. Somkantha and W. Kultangwattana, ``Performance analysis of classical time series and machine learning models for PM2.5 and PM10 forecasting: A case study at an air quality monitoring station in Udon Thani, Thailand,'' AIMS Environmental Science, vol. 13, no. 3, pp. 528 to 549, 2026. \url{https://doi.org/10.3934/environsci.2026022}.
+\bibitem[Wang et al.(2020)]{wang2020} S. Wang, Y. Li, J. Zhang, Q. Meng, L. Meng and F. Gao, ``PM2.5-GNN: A domain knowledge enhanced graph neural network for PM2.5 forecasting,'' Proceedings of SIGSPATIAL, 2020. \url{https://doi.org/10.1145/3397536.3422208}.
+\bibitem[Pappa and Kioutsioukis(2021)]{pappa2021} A. Pappa and I. Kioutsioukis, ``Forecasting particulate pollution in an urban area: From Copernicus to sub-km scale,'' Atmosphere, vol. 12, no. 7, article 881, 2021. \url{https://doi.org/10.3390/atmos12070881}.
+\bibitem[World Health Organization(2021)]{whoguidelines} World Health Organization, \emph{WHO Global Air Quality Guidelines}, 2021. \url{https://www.who.int/publications/b/59593}.
+\bibitem[Ha et al.(2020)]{hahanoi2020} P. T. T. Ha, P. T. V. Anh and D. M. Dung, ``Application of daily air pollutant index forecasting model based on semi-empirical statistical theory: Case study in Hanoi, Vietnam,'' \emph{EnvironmentAsia}, vol. 13, no. 2, pp. 15 to 30, 2020. \url{https://scholar.vnu.edu.vn/entities/publication/3c881ea3-85a6-4f10-b1f1-84a85d886c20}.
+\bibitem[World Health Organization(2024)]{whoambient} World Health Organization, ``Ambient (outdoor) air pollution,'' 24 October 2024. \url{https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health}.
+\bibitem[World Bank(n.d.)]{wbhanoi} World Bank, \emph{Clean Air for Hanoi: What Will It Take?} \url{https://documents1.worldbank.org/curated/en/099032725204017768/pdf/P164422-377b8654-cd49-41df-9357-43027baf0636.pdf}.
+\bibitem[Zheng et al.(2015)]{zheng2015} Y. Zheng, X. Yi, M. Li, R. Li, Z. Shan, E. Chang and T. Li, ``Forecasting Fine-Grained Air Quality Based on Big Data,'' Proceedings of KDD, 2015. \url{https://www.microsoft.com/en-us/research/publication/forecasting-fine-grained-air-quality-based-on-big-data/}.
+\bibitem[Pak et al.(2020)]{pak2020} U. Pak et al., ``Deep learning-based PM2.5 prediction considering the spatiotemporal correlations: A case study of Beijing, China,'' Science of the Total Environment, vol. 699, article 133561, 2020. \url{https://doi.org/10.1016/j.scitotenv.2019.07.367}.
+\bibitem[Chen and Guestrin(2016)]{xgboost} T. Chen and C. Guestrin, ``XGBoost: A Scalable Tree Boosting System,'' 2016. \url{https://arxiv.org/abs/1603.02754}.
+\bibitem[OpenAQ(n.d.)]{openaq} OpenAQ, ``Measurements,'' API documentation. \url{https://docs.openaq.org/resources/measurements}. Accessed 10 December 2026.
+\bibitem[Open-Meteo(n.d.)]{openmeteo} Open-Meteo, ``Historical Weather API,'' documentation. \url{https://open-meteo.com/en/docs/historical-weather-api}. Accessed 10 December 2026.
+\bibitem[Open-Meteo licence(n.d.)]{meteolicence} Open-Meteo, ``Licence.'' \url{https://open-meteo.com/en/licence}. Accessed 11 December 2026.
+\bibitem[OpenAQ terms(n.d.)]{openaqterms} OpenAQ, ``Terms of Use for Data Users.'' \url{https://docs.openaq.org/about/terms}. Accessed 11 December 2026.
+\bibitem[World Air Quality Index(n.d.)]{aqicn} World Air Quality Index Project, ``Air Quality Programmatic APIs.'' \url{https://aqicn.org/api/}. Accessed 11 December 2026.
+\bibitem[OpenAQ inventory(2026)]{stationinventory} Vietnam Weather and Air Quality Analytics, ``OpenAQ: Authenticated Source Qualification,'' 7 September 2026. \url{https://github.com/Jackhamerp24/Vietnam-Weather-Air-Quality-Analytics/blob/main/docs/research/openaq_qualification.md}. Accessed 11 December 2026.
+\bibitem[scikit-learn developers(n.d.-a)]{sklearn-ensemble} scikit-learn developers, ``Ensembles: Gradient boosting, random forests, bagging, voting, stacking.'' \url{https://scikit-learn.org/stable/modules/ensemble.html}. Accessed 10 December 2026.
+\bibitem[scikit-learn developers(n.d.-b)]{sklearn-knn} scikit-learn developers, ``Nearest Neighbors.'' \url{https://scikit-learn.org/stable/modules/neighbors.html}. Accessed 10 December 2026.
+\bibitem[statsmodels developers(n.d.)]{sarimax} statsmodels developers, ``statsmodels.tsa.statespace.sarimax.SARIMAX.'' \url{https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.sarimax.SARIMAX.html}. Accessed 10 December 2026.
+\bibitem[IntroDS Group 3(2026)]{project} IntroDS Group 3, project evidence: \code{results/metadata.json}, \code{metrics.csv}, \code{available_metrics.csv}, \code{validation_winners.csv}, \code{coverage.csv}, \code{fit_status.csv}, \code{station_coverage.csv}, \code{training_availability.csv}, \code{block_similarity.csv} and the source snapshot; repository artifacts, December 2026.
+\bibitem[Hossen et al.(2025)]{hossen2025}
+Hossen, M. K., Peng, Y.-T. and Chen, M. C. (2025).
+Enhancing PM2.5 prediction by mitigating annual data drift using wrapped loss and neural networks.
+\textit{PLOS ONE}, 20(2), e0314327. \url{https://doi.org/10.1371/journal.pone.0314327}
+
+\bibitem[Hussain et al.(2026)]{hussain2026}
+Hussain, E., Li, Y. and Ahad, A. R. (2026).
+Imputation bias in ARIMA air quality models.
+\textit{Algorithms}, 19(6), 449. \url{https://doi.org/10.3390/a19060449}
+
+\bibitem[Wang and Du(2026)]{wang2026beijing}
+Wang, Y. and Du, R. (2026).
+Same-hour estimation and multi-horizon forecasting of PM2.5 in Beijing: model comparison and feature-group contributions.
+Preprint, arXiv:2607.07279. \url{https://arxiv.org/abs/2607.07279}
+
+\bibitem[Guo et al.(2021)]{guo2021}
+Guo, H., Guo, Y., Zhang, W., He, X. and Qu, Z. (2021).
+Research on a novel hybrid decomposition-ensemble learning paradigm based on VMD and IWOA for PM2.5 forecasting.
+\textit{International Journal of Environmental Research and Public Health}, 18(3), 1024. \url{https://doi.org/10.3390/ijerph18031024}
+
+\bibitem[P\'erez-Carrasquilla et al.(2023)]{perezcarrasquilla2023}
+P\'erez-Carrasquilla, J. S., Montoya, P. A., S\'anchez, J. M., Hern\'andez, K. S. and Ram\'irez, M. (2023).
+Forecasting 24 h averaged PM2.5 concentration in the Aburr\'a Valley using tree-based machine learning models, global forecasts, and satellite information.
+\textit{Advances in Statistical Climatology, Meteorology and Oceanography}, 9(2), 121 to 135. \url{https://doi.org/10.5194/ascmo-9-121-2023}
+
+\bibitem[Psomadakis et al.(2026)]{psomadakis2026}
+Psomadakis, I., Christakis, C., Metallidou, C. L., Panagiotakopoulos, T., Katsafadou, A. I. and Kiouvrekis, Y. (2026).
+Forecasting of PM2.5/PM10 using machine learning: a benchmarking study based on open air quality IoT datasets.
+\textit{Electronics}, 15(19), 4496. \url{https://doi.org/10.3390/electronics15194496}
+
+\bibitem[Xi and Chen(2026)]{xi2026}
+Xi, J. and Chen, S. (2026).
+Evaluating AI-based PM2.5 forecasts: from concentration accuracy to pollution warnings and operational applications: a critical review.
+\textit{Processes}, 14(23), 3751. \url{https://doi.org/10.3390/pr14233751}
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Input Data Dictionary}\label{app:data-dictionary}
+Table~\ref{tab:data-dictionary} describes the columns in the supplied CSV. Types
+are interpreted for analysis; CSV itself stores fields as text. Weather units
+shown are the defaults described by Open-Meteo and used in the project's EDA;
+the original request settings are unavailable, so these units remain unverified
+for this snapshot. Weather fields and station identity are inputs; \code{pm25}
+provides both an input at issue time and the future regression target. Future
+classification labels are derived from \code{pm25}; the timestamp identifies
+the observation and supplies calendar features.
+\begin{longtable}{p{0.31\textwidth}p{0.16\textwidth}p{0.43\textwidth}}
+\caption{Fields in the supplied hourly station and weather snapshot.}\label{tab:data-dictionary}\\
+\toprule
+Field & Type & Description \\
+\midrule
+\endfirsthead
+\toprule
+Field & Type & Description \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{time_local} & Datetime & Hourly timestamp with UTC+7 offset. \\
+\code{openaq_location_id} & String & OpenAQ location identifier for the station. \\
+\code{pm25} & Numeric & Station \pmfine{} concentration (\unit{}); may be missing. \\
+\code{temperature_2m} & Numeric & Air temperature at 2 m (\textdegree C). \\
+\code{relative_humidity_2m} & Numeric & Relative humidity at 2 m (\%). \\
+\code{surface_pressure} & Numeric & Atmospheric pressure at the surface (hPa). \\
+\code{precipitation} & Numeric & Total precipitation (mm). \\
+\code{rain} & Numeric & Rainfall (mm). \\
+\code{cloud_cover} & Numeric & Cloud cover (\%). \\
+\code{wind_speed_10m} & Numeric & Wind speed at 10 m (km/h). \\
+\code{wind_direction_10m} & Numeric & Wind direction at 10 m (degrees). \\
+\code{wind_gusts_10m} & Numeric & Wind gusts at 10 m (km/h). \\
+\code{boundary_layer_height} & Numeric & Atmospheric boundary-layer height (m); may be missing. \\
+\end{longtable}
+
+\clearpage
+\section{NowCast Category Calculation}\label{app:nowcast}
+For the available readings among the last 12 hours, indexed by their age
+$i=0,\ldots,11$, the implemented NowCast is
+\begin{equation}
+ w=\max\!\left(\frac{y_{\min}}{y_{\max}},\,0.5\right),\qquad
+ N_t=\frac{\sum_{i\in V_t}w^i y_{t-i}}{\sum_{i\in V_t}w^i},
+\end{equation}
+where $V_t$ contains available observations. When all available readings are zero,
+$w=1$. At least two of the latest three hours must be observed; otherwise the
+NowCast is missing. The implementation clips $N_t$ to $[0,500]$, linearly
+interpolates between concentration breakpoints
+$(0,25,50,80,150,250,350,500)$ and index breakpoints
+$(0,50,100,150,200,300,400,500)$, and rounds the index to an integer. The six
+categories use inclusive upper index limits of 50, 100, 150, 200 and 300,
+followed by values above 300. English category labels in this report translate
+the Vietnamese labels retained in the result files.
+
+\section{Engineered Feature Reference}\label{app:engineered-features}
+The groups below enumerate the numerical inputs before missingness indicators,
+scaling or station encoding. The final notebook constructs 60 numerical
+inputs. Lagged values are computed within station on the hourly grid.
+\begin{longtable}{p{0.21\textwidth}p{0.68\textwidth}}
+\caption{Feature groups and transformations used by the two notebooks.}\label{tab:feature-reference}\\
+\toprule Group & Numerical features and construction \\
+\midrule \endfirsthead
+\toprule Group & Numerical features and construction \\
+\midrule \endhead
+\bottomrule \endfoot
+History (17) & Current \pmfine{}; lags at 1, 2, 3, 6, 12, 24 and 48 h; means and standard deviations of the preceding 6, 12 and 24 h; 3 h and 24 h changes; lagged exponentially weighted mean (span 12 h). \\
+Calendar (6) & Sine and cosine encodings of hour, weekday and day of year. \\
+Weather (10) & Temperature, humidity, pressure, precipitation, rain, cloud cover, wind speed, direction, gusts and boundary-layer height; see Appendix~\ref{app:data-dictionary}. \\
+Derived (5) & Eastward and northward wind components, wind-speed-boundary-layer ventilation proxy, 24 h rain sum and 12 h NowCast. \\
+Dynamics (5) & 1 h and 2 h changes, 1 h acceleration, and 4 h and 5 h lags. \\
+Coverage (5) & Lags of a series forward-filled for at most 3 h, at 1, 2, 3 and 6 h; count of observed hours in the previous 24 h including the current hour. \\
+Neighbours (4) & Other stations' current mean and maximum, mean 1 h change, and own concentration minus the other-station mean. \\
+Weather trends (8) & Dewpoint spread, stagnation indicator, inverse ventilation, 3 h changes in boundary-layer height, pressure and wind speed, 3 h precipitation sum, and hours since rain capped at 240. \\
+\end{longtable}
+
+For the history features, let $p_t$ be concentration at a station and
+hour $t$. A lag at $k$ is $p_{t-k}$; \code{change_3h} and \code{change_24h}
+are $p_t-p_{t-3}$ and $p_t-p_{t-24}$. Each rolling mean or sample standard
+deviation covers the preceding $w\in\{6,12,24\}$ hours, ending at $t-1$,
+and requires at least $\max(2,w/2)$ observations. \code{ewm_12h} is the
+exponentially weighted mean of the series shifted by one hour, with span 12,
+\code{adjust=False} and at least six observations. Calendar sine and cosine
+features use periods 24 hours, 7 weekdays and 365.25 days.
+
+Wind components are $-v\sin\theta$ and $-v\cos\theta$ for recorded speed $v$
+and direction $\theta$ in radians; ventilation is $(v/3.6)H$, where $H$ is
+boundary-layer height. \code{rain_24h} sums rain over the current and previous
+23 hours, requiring 12 available values. The NowCast formula is given in
+Appendix~\ref{app:nowcast}. These formulas use the units expected by the code;
+the original weather request settings are not available to verify them.
+
+In the final notebook, \code{diff_1h} and \code{diff_2h} are $p_t-p_{t-1}$
+and $p_t-p_{t-2}$; \code{accel_1h} is $p_t-2p_{t-1}+p_{t-2}$. The filled lag
+features shift a station series forward-filled for at most three hours; the
+original concentration is unchanged. \code{obs_24h} counts nonmissing
+concentrations in the current and previous 23 hours. For a station $s$,
+\code{neighbor_mean} and \code{neighbor_max} use other stations at $t$;
+\code{neighbor_change_1h} averages their individual 1 h differences, and
+\code{own_minus_neighbor} subtracts their mean from $p_t$.
+
+The final weather features use $\gamma=\log(RH/100)+17.62T/(243.12+T)$,
+after clipping relative humidity to $[1,100]$, and dewpoint spread
+$T-243.12\gamma/(17.62-\gamma)$. \code{stagnation} equals one when wind speed
+is below 5 and boundary-layer height is below 200; inverse ventilation is
+$1/(\mathrm{ventilation}+100)$. The three weather trends subtract the value
+three hours earlier from the current value. \code{rain_3h} sums precipitation
+over the current and two previous hours, with at least one observation;
+\code{hours_since_rain} counts rows since precipitation exceeded 0.1, capped
+at 240, and starts counting from the beginning of each station's grid.
+
+The station one-hot encoder uses the fixed sorted vocabulary 2161292, 2161306, 4946811, 4946812, 4946813
+and 6123215. For each numeric column the median imputer and scaler are fitted
+on the augmented training data; a missingness indicator is added only for a
+column missing during fitting. The scaler applies $(x-\mu)/s$, with $s=1$ for
+a constant column. No log transformation is applied.
+
+Table~\ref{tab:feature-missing} gives an example of per-feature missingness and
+fitted parameters. Before counts use the 33,611 real, eligible and cleaned
+training rows at the first test cutoff for horizon 1. The augmentation first adds
+3,364 synthetic rows; its medians, means and scales are fitted on those 36,975
+rows. The after counts refer to the imputed original-feature columns in that
+augmented training set, rather than to the same number of rows as before.
+Parameters are rounded to two decimals and vary with cutoff and forecast horizon.
+\begingroup\small
+\reporttable{preprocessing_missing}
+\endgroup
+
+\section{Additional Exploratory Figures}\label{app:eda-figures}
+These supplementary plots use the development-period EDA and complement the
+figures in Section~\ref{sec:data}. They are descriptive: cluster and t-SNE
+patterns depend on their construction and should not be interpreted as evidence
+of distinct natural groups or causal effects.
+\resultfigure{eda/a3_extremes.png}{0.98}{Extreme readings at one station compared with contemporaneous readings at other stations.}{fig:eda-extra-extremes}
+\resultfigure{eda/a4_calendar.png}{0.98}{Calendar view of daily mean \pmfine{} in the development period.}{fig:eda-extra-calendar}
+\resultfigure{eda/a5_regimes.png}{0.98}{Exploratory daily-profile regimes, principal-component projection and monthly mixture.}{fig:eda-extra-regimes}
+\clearpage
+\resultfigure{eda/a7_pollution_rose.png}{0.98}{Development-period pollution by wind direction and season.}{fig:eda-extra-rose}
+\resultfigure{eda/a7_response.png}{0.98}{Binned \pmfine{} distributions across selected weather variables.}{fig:eda-extra-response}
+\resultfigure{eda/a9_drift.png}{0.98}{Comparisons of November distributions and monthly medians across years.}{fig:eda-extra-drift}
+\clearpage
+\resultfigure{eda/a10_categories.png}{0.98}{Development-period category mix by month and one-hour category transitions.}{fig:eda-extra-categories}
+\resultfigure{eda/a11_episode_anatomy.png}{0.98}{Pollution and weather around exploratory pollution-episode onsets.}{fig:eda-extra-episodes}
+\resultfigure{eda/a13_lags_interaction.png}{0.98}{Lagged concentration relationships and the joint distribution of wind, boundary-layer height and \pmfine{}.}{fig:eda-extra-lags}
+\clearpage
+\resultfigure{eda/a14_imputation.png}{0.98}{Illustrative reconstruction of artificially masked gaps using past-only and future-informed methods.}{fig:eda-extra-imputation}
+\resultfigure{eda/a16_station_profiles.png}{0.98}{Development-period hourly profiles by station and season.}{fig:eda-extra-profiles}
+\resultfigure{eda/a17_tsne.png}{0.98}{Exploratory t-SNE projection of daily profiles, coloured by concentration, month and regime.}{fig:eda-extra-tsne}
+\clearpage
+
+\section{Complete Regression Results}
+The primary score is MAE in \unit{}; lower is better. Prefix R denotes regression.
+All rows below use shared observations within each horizon. Values are rounded
+to three decimals; the CSV files retain numerical precision~\citep{project}.
+\reporttable{regression}
+
+\section{Complete Classification Results}
+The primary score is actual-present-category Macro-F1; higher is better. Prefix C
+denotes classification. Category support differs across horizons, as shown in
+Table~\ref{tab:support}.
+\reporttable{classification}
+
+\section{Validation Selections by Calendar}
+The following table preserves all 18 within-calendar selections. Validation
+scores average daily/horizon metrics; mean test scores average the three
+shared-test horizon scores. These means do not pool all observations into a
+single score, and regression and classification use different metrics.
+\reporttable{validation_winners}
+\end{document}

@@ -1,0 +1,46 @@
+\contentsline {section}{List of Figures}{v}{section*.2}%
+\contentsline {section}{List of Tables}{vi}{section*.3}%
+\contentsline {section}{\numberline {1}Introduction}{1}{section.4}%
+\contentsline {section}{\numberline {2}Related Work}{3}{section.5}%
+\contentsline {subsection}{\numberline {2.1}Borrowing information from other places}{3}{subsection.6}%
+\contentsline {subsection}{\numberline {2.2}Making do with a single station}{3}{subsection.7}%
+\contentsline {subsection}{\numberline {2.3}What the average conceals}{4}{subsection.8}%
+\contentsline {subsection}{\numberline {2.4}What the models are fed}{4}{subsection.9}%
+\contentsline {subsection}{\numberline {2.5}Where Vietnam stands}{4}{subsection.10}%
+\contentsline {subsection}{\numberline {2.6}The gap this study addresses}{5}{subsection.11}%
+\contentsline {section}{\numberline {3}Data Preparation}{5}{section.12}%
+\contentsline {subsection}{\numberline {3.1}Data Overview}{5}{subsection.13}%
+\contentsline {subsection}{\numberline {3.2}Exploratory data analysis}{8}{subsection.18}%
+\contentsline {subsection}{\numberline {3.3}Data preprocessing and feature engineering}{11}{subsection.27}%
+\contentsline {subsubsection}{\numberline {3.3.1}Preprocessing pipeline overview}{11}{subsubsection.28}%
+\contentsline {subsubsection}{\numberline {3.3.2}Data cleaning and missing-value treatment}{11}{subsubsection.30}%
+\contentsline {subsubsection}{\numberline {3.3.3}Feature engineering}{12}{subsubsection.31}%
+\contentsline {subsubsection}{\numberline {3.3.4}Feature transformation}{13}{subsubsection.33}%
+\contentsline {subsubsection}{\numberline {3.3.5}Training sample and augmentation}{13}{subsubsection.34}%
+\contentsline {subsubsection}{\numberline {3.3.6}Final preprocessed dataset}{14}{subsubsection.35}%
+\contentsline {section}{\numberline {4}Problem Formulation}{15}{section.37}%
+\contentsline {subsection}{\numberline {4.1}Input and output}{15}{subsection.38}%
+\contentsline {subsection}{\numberline {4.2}Concentration prediction and classification}{15}{subsection.42}%
+\contentsline {section}{\numberline {5}Methodology}{16}{section.46}%
+\contentsline {subsection}{\numberline {5.1}Design of the nine pipelines}{17}{subsection.47}%
+\contentsline {subsection}{\numberline {5.2}Forecasting procedure}{18}{subsection.51}%
+\contentsline {subsection}{\numberline {5.3}Chronological evaluation}{20}{subsection.57}%
+\contentsline {section}{\numberline {6}Results}{21}{section.58}%
+\contentsline {subsection}{\numberline {6.1}Training, validation and test split}{21}{subsection.59}%
+\contentsline {subsection}{\numberline {6.2}Metrics and common-observation comparison}{21}{subsection.61}%
+\contentsline {subsection}{\numberline {6.3}Coverage and unavailable fits}{22}{subsection.66}%
+\contentsline {subsection}{\numberline {6.4}Validation-selected configurations}{22}{subsection.68}%
+\contentsline {subsection}{\numberline {6.5}History length and calendar granularity}{23}{subsection.71}%
+\contentsline {subsection}{\numberline {6.6}Calendar similarity and forecast behavior}{25}{subsection.75}%
+\contentsline {subsection}{\numberline {6.7}Category imbalance}{25}{subsection.79}%
+\contentsline {subsection}{\numberline {6.8}Interpretation, limitations and future work}{27}{subsection.82}%
+\contentsline {section}{\numberline {7}Conclusion}{28}{section.83}%
+\contentsline {subsection}{\numberline {7.1}Take-home message}{28}{subsection.84}%
+\contentsline {subsection}{\numberline {7.2}Main findings and project lessons}{28}{subsection.85}%
+\contentsline {section}{\numberline {A}Input Data Dictionary}{33}{appendix.87}%
+\contentsline {section}{\numberline {B}NowCast Category Calculation}{34}{appendix.88}%
+\contentsline {section}{\numberline {C}Engineered Feature Reference}{34}{appendix.90}%
+\contentsline {section}{\numberline {D}Additional Exploratory Figures}{37}{appendix.91}%
+\contentsline {section}{\numberline {E}Complete Regression Results}{43}{appendix.104}%
+\contentsline {section}{\numberline {F}Complete Classification Results}{44}{appendix.105}%
+\contentsline {section}{\numberline {G}Validation Selections by Calendar}{45}{appendix.106}%
