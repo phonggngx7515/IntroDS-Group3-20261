@@ -1,0 +1,31 @@
+\contentsline {figure}{\numberline {1}{\ignorespaces Weekly share of hours with a PM\textsubscript {2.5}{} reading at each station in the development period through 24 November 2026. Light cells indicate low coverage.}}{6}{figure.caption.15}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Development-period PM\textsubscript {2.5}{} distribution on raw and log scales and normal Q-Q comparison. The raw histogram is clipped at 200 for display.}}{7}{figure.caption.16}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Development-period Spearman associations of weather with PM\textsubscript {2.5}{} level and subsequent three-hour change, and among weather variables. BLH denotes boundary-layer height.}}{7}{figure.caption.17}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Development-period distribution of gap lengths and missingness by hour.}}{8}{figure.caption.19}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Development-period distribution of daily means by month and average hourly patterns across months.}}{8}{figure.caption.20}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Autocorrelation of the forecast stations and partial autocorrelation for an observed run in the development data.}}{9}{figure.caption.21}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Development-period persistence error by forecast horizon, alongside a same-hour-yesterday reference.}}{9}{figure.caption.22}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Development-period relationships among stations before and after adjustment for season and hour, with lagged correlations relative to station 4946812.}}{9}{figure.caption.23}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Development-period distribution distance between candidate training histories and the following fortnight; lower indicates greater similarity.}}{10}{figure.caption.24}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Development-period frequency of three-hour rises and falls exceeding 20~\ensuremath {\mu \mathrm {g}\,\mathrm {m}^{-3}}{}, by month and hour.}}{10}{figure.caption.25}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Illustration of past-only and centred trend construction and their apparent forecast errors in a development experiment.}}{11}{figure.caption.26}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Data preprocessing pipeline. Augmentation and transformations are fitted or applied to the selected training data.}}{11}{figure.caption.29}%
+\contentsline {figure}{\numberline {13}{\ignorespaces Historical periods selected by the nine pipelines at the first test cutoff.}}{18}{figure.caption.49}%
+\contentsline {figure}{\numberline {14}{\ignorespaces Shared-test model scores across calendars and horizons. Interpret regression and classification on their respective scales and compare classification within each horizon.}}{24}{figure.caption.73}%
+\contentsline {figure}{\numberline {15}{\ignorespaces Mean one- to three-hour test MAE on shared cases against the observed training hours that each selection strategy provides per forecast station at the first test date. Machine-learning models additionally pool rows from other stations.}}{25}{figure.caption.74}%
+\contentsline {figure}{\numberline {16}{\ignorespaces Monthly matching-block similarity diagnostics. Near-zero median correlations do not support a strong historical-copy forecasting rule.}}{26}{figure.caption.76}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Yearly matching-block similarity diagnostics. The small number of valid comparisons limits conclusions about annual repetition.}}{26}{figure.caption.77}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Observed and predicted concentration traces produced by the project analysis. Individual episodes illustrate forecast behavior; aggregate comparisons remain conditional on the reported coverage.}}{27}{figure.caption.78}%
+\contentsline {figure}{\numberline {19}{\ignorespaces Project classification confusion matrices. Rare or absent categories prevent a complete assessment of severe-event classification.}}{27}{figure.caption.81}%
+\contentsline {figure}{\numberline {20}{\ignorespaces Extreme readings at one station compared with contemporaneous readings at other stations.}}{38}{figure.caption.92}%
+\contentsline {figure}{\numberline {21}{\ignorespaces Calendar view of daily mean PM\textsubscript {2.5}{} in the development period.}}{38}{figure.caption.93}%
+\contentsline {figure}{\numberline {22}{\ignorespaces Exploratory daily-profile regimes, principal-component projection and monthly mixture.}}{38}{figure.caption.94}%
+\contentsline {figure}{\numberline {23}{\ignorespaces Development-period pollution by wind direction and season.}}{39}{figure.caption.95}%
+\contentsline {figure}{\numberline {24}{\ignorespaces Binned PM\textsubscript {2.5}{} distributions across selected weather variables.}}{39}{figure.caption.96}%
+\contentsline {figure}{\numberline {25}{\ignorespaces Comparisons of November distributions and monthly medians across years.}}{39}{figure.caption.97}%
+\contentsline {figure}{\numberline {26}{\ignorespaces Development-period category mix by month and one-hour category transitions.}}{40}{figure.caption.98}%
+\contentsline {figure}{\numberline {27}{\ignorespaces Pollution and weather around exploratory pollution-episode onsets.}}{40}{figure.caption.99}%
+\contentsline {figure}{\numberline {28}{\ignorespaces Lagged concentration relationships and the joint distribution of wind, boundary-layer height and PM\textsubscript {2.5}{}.}}{40}{figure.caption.100}%
+\contentsline {figure}{\numberline {29}{\ignorespaces Illustrative reconstruction of artificially masked gaps using past-only and future-informed methods.}}{41}{figure.caption.101}%
+\contentsline {figure}{\numberline {30}{\ignorespaces Development-period hourly profiles by station and season.}}{41}{figure.caption.102}%
+\contentsline {figure}{\numberline {31}{\ignorespaces Exploratory t-SNE projection of daily profiles, coloured by concentration, month and regime.}}{42}{figure.caption.103}%

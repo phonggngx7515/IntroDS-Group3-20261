@@ -1,0 +1,18 @@
+\contentsline {table}{\numberline {1}{\ignorespaces Station PM$_{2.5}$ availability across the complete source snapshot; these counts include dates after the test.}}{6}{table.caption.14}%
+\contentsline {table}{\numberline {2}{\ignorespaces Feature construction before encoding and standardization.}}{13}{table.caption.32}%
+\contentsline {table}{\numberline {3}{\ignorespaces Before-after statistics for the first test cutoff and one-hour horizon. Raw and feature-frame counts cover the complete snapshot; matrix counts describe the selected training example.}}{14}{table.caption.36}%
+\contentsline {table}{\numberline {4}{\ignorespaces Six categories used for the PM\textsubscript {2.5}{} NowCast-based index, with interpretation adapted from VN\_AQI guidance~\citep {vnaqi2019}.}}{16}{table.caption.45}%
+\contentsline {table}{\numberline {5}{\ignorespaces The nine pipelines and their historical training selections.}}{17}{table.caption.48}%
+\contentsline {table}{\numberline {6}{\ignorespaces XGBoost hyperparameter configurations evaluated on the W1Y validation period.}}{19}{table.caption.53}%
+\contentsline {table}{\numberline {7}{\ignorespaces Chronological data split for the final experimental protocol.}}{21}{table.caption.60}%
+\contentsline {table}{\numberline {8}{\ignorespaces Valid and shared station-origin observations per horizon. Days count dates retained in the shared subset.}}{22}{table.caption.67}%
+\contentsline {table}{\numberline {9}{\ignorespaces Validation-selected Y MONTH/XGBoost: shared and all-available test MAE.}}{23}{table.caption.69}%
+\contentsline {table}{\numberline {10}{\ignorespaces Validation-selected W1M/ARIMA: shared and all-available test Macro-F1.}}{23}{table.caption.70}%
+\contentsline {table}{\numberline {11}{\ignorespaces Observed selected PM$_{2.5}$ hours at the first test cutoff (25 November 2026). Counts precede horizon-specific label filtering.}}{24}{table.caption.72}%
+\contentsline {table}{\numberline {12}{\ignorespaces Actual category support in the shared test subset. English labels translate the six project categories.}}{25}{table.caption.80}%
+\contentsline {table}{\numberline {13}{\ignorespaces Fields in the supplied hourly station and weather snapshot.}}{33}{table.13}%
+\contentsline {table}{\numberline {14}{\ignorespaces Feature groups and transformations used by the two notebooks.}}{34}{table.14}%
+\contentsline {table}{\numberline {15}{\ignorespaces Missing numeric inputs before and after imputation for the 25 November 2026, one-hour training example.}}{36}{table.15}%
+\contentsline {table}{\numberline {16}{\ignorespaces Complete shared-test MAE results for all 45 regression combinations.}}{43}{table.16}%
+\contentsline {table}{\numberline {17}{\ignorespaces Complete shared-test Macro-F1 results for all 45 classification combinations.}}{44}{table.17}%
+\contentsline {table}{\numberline {18}{\ignorespaces Model selection within each calendar. Regression uses MAE (lower is better); classification uses Macro-F1 (higher is better). Validation averages daily horizon scores; test averages horizon scores.}}{46}{table.18}%
