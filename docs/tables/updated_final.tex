@@ -2,21 +2,20 @@
 \begin{table}[htbp]
 \centering
 \small
-\caption{All six forecasting methods under the selected W3M calendar, with persistence as a reference. The validation-selected method is bold. MAE is in \unit{}; Macro-F1 is unitless. Test sample sizes are 95/96/95 by horizon.}\label{tab:updated-final}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\caption{Test MAE and Macro-F1 for the three-month training window.}\label{tab:updated-final}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
- & \multicolumn{1}{c}{\textbf{Val. MAE}} & \multicolumn{4}{c}{\textbf{Test MAE}} & \multicolumn{3}{c}{\textbf{Test Macro-F1}} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-6}\cmidrule(l){7-9}
-\textbf{Method} & \textbf{Mean} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} & \textbf{1h} & \textbf{2h} & \textbf{3h} \\
+ & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{3}{c}{\textbf{Macro-F1 (unitless)}} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+\textbf{Method} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} & \textbf{1h} & \textbf{2h} & \textbf{3h} \\
 \midrule
-\textbf{Ensemble} & \textbf{7.119} & \textbf{5.038} & \textbf{8.584} & \textbf{9.065} & \textbf{7.562} & \textbf{0.932} & \textbf{0.813} & \textbf{0.616} \\
-RF & 7.210 & 5.072 & 8.747 & 9.317 & 7.712 & 0.915 & 0.811 & 0.575 \\
-XGBoost & 7.233 & 5.113 & 8.503 & 9.056 & 7.557 & 0.933 & 0.822 & 0.617 \\
-SARIMA & 8.185 & 5.205 & 9.271 & 11.103 & 8.526 & 0.923 & 0.792 & 0.601 \\
-ARIMA & 8.321 & 5.406 & 9.378 & 10.967 & 8.583 & 0.905 & 0.831 & 0.599 \\
-KNN & 8.995 & 6.435 & 10.126 & 10.912 & 9.158 & 0.880 & 0.762 & 0.581 \\
+ARIMA & 6.230 & 10.644 & 12.738 & 9.871 & 0.929 & \textbf{0.856} & 0.768 \\
+SARIMA & 5.665 & 10.191 & 12.410 & 9.422 & 0.945 & 0.830 & 0.760 \\
+RF & 5.689 & 9.572 & 10.657 & 8.639 & 0.938 & 0.845 & 0.774 \\
+XGBoost & 5.612 & 9.270 & 10.353 & 8.412 & 0.951 & 0.852 & 0.811 \\
+KNN & 7.203 & 11.705 & 13.610 & 10.839 & 0.912 & 0.803 & 0.728 \\
 \midrule
-Persistence & 9.526 & 6.399 & 10.333 & 11.204 & 9.312 & 0.896 & 0.759 & 0.528 \\
+HAZE & \textbf{5.598} & \textbf{9.051} & \textbf{10.302} & \textbf{8.317} & \textbf{0.958} & 0.854 & \textbf{0.818} \\
 \bottomrule
 \end{tabular*}
 \end{table}

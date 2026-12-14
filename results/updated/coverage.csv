@@ -1,7 +1,0 @@
-split,horizon,expected,shared,excluded,days
-validation,1,111,103,8,14
-validation,2,111,103,8,14
-validation,3,111,103,8,14
-test,1,111,95,16,13
-test,2,112,96,16,13
-test,3,111,95,16,13

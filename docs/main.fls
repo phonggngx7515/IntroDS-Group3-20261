@@ -363,46 +363,89 @@ OUTPUT main.lot
 INPUT .\tables\stations.tex
 INPUT .\tables\stations.tex
 INPUT tables\stations.tex
-INPUT ..\results\data_coverage.png
-INPUT ..\results\data_coverage.png
-INPUT ..\results\training_calendar.png
-INPUT ..\results\training_calendar.png
-INPUT .\tables\coverage.tex
-INPUT .\tables\coverage.tex
-INPUT tables\coverage.tex
-INPUT .\tables\selected_reg.tex
-INPUT .\tables\selected_reg.tex
-INPUT tables\selected_reg.tex
-INPUT .\tables\selected_class.tex
-INPUT .\tables\selected_class.tex
-INPUT tables\selected_class.tex
-INPUT .\tables\training_support.tex
-INPUT .\tables\training_support.tex
-INPUT tables\training_support.tex
-INPUT ..\results\model_scores.png
-INPUT ..\results\model_scores.png
-INPUT .\results\history_effect.png
-INPUT .\results\history_effect.png
-INPUT ..\results\monthly_similarity.png
-INPUT ..\results\monthly_similarity.png
-INPUT ..\results\yearly_similarity.png
-INPUT ..\results\yearly_similarity.png
-INPUT ..\results\forecast_trace.png
-INPUT ..\results\forecast_trace.png
-INPUT .\tables\class_support.tex
-INPUT .\tables\class_support.tex
-INPUT tables\class_support.tex
-INPUT ..\results\class_confusion.png
-INPUT ..\results\class_confusion.png
-INPUT .\tables\regression.tex
-INPUT .\tables\regression.tex
-INPUT tables\regression.tex
-INPUT .\tables\classification.tex
-INPUT .\tables\classification.tex
-INPUT tables\classification.tex
-INPUT .\tables\validation_winners.tex
-INPUT .\tables\validation_winners.tex
-INPUT tables\validation_winners.tex
+INPUT .\results\eda\a1_completeness.png
+INPUT .\results\eda\a1_completeness.png
+INPUT .\results\eda\a2_distribution.png
+INPUT .\results\eda\a2_distribution.png
+INPUT .\results\eda\a7_corr.png
+INPUT .\results\eda\a7_corr.png
+INPUT .\results\eda\a1_gaps.png
+INPUT .\results\eda\a1_gaps.png
+INPUT .\results\eda\a4_season_hour.png
+INPUT .\results\eda\a4_season_hour.png
+INPUT .\results\eda\a6_acf.png
+INPUT .\results\eda\a6_acf.png
+INPUT .\results\eda\a6_naive.png
+INPUT .\results\eda\a6_naive.png
+INPUT .\results\eda\a8_stations.png
+INPUT .\results\eda\a8_stations.png
+INPUT .\results\eda\a9_similarity.png
+INPUT .\results\eda\a9_similarity.png
+INPUT .\results\eda\a12_jumps.png
+INPUT .\results\eda\a12_jumps.png
+INPUT .\results\eda\a15_leakage.png
+INPUT .\results\eda\a15_leakage.png
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmex7.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmex7.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam7.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam5.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm7.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm5.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmmib10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmmib8.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmmib6.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbsy10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmbsy8.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmbsy6.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbx12.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbx8.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbx6.tfm
+INPUT .\tables\updated_coverage.tex
+INPUT .\tables\updated_coverage.tex
+INPUT tables\updated_coverage.tex
+INPUT .\tables\updated_final.tex
+INPUT .\tables\updated_final.tex
+INPUT tables\updated_final.tex
+INPUT .\results\updated_forecasts.png
+INPUT .\results\updated_forecasts.png
+INPUT .\tables\updated_support.tex
+INPUT .\tables\updated_support.tex
+INPUT tables\updated_support.tex
+INPUT .\results\updated_confusion.png
+INPUT .\results\updated_confusion.png
+INPUT .\results\deployment_profile.pdf
+INPUT .\results\deployment_profile.pdf
+INPUT .\tables\updated_calendars.tex
+INPUT .\tables\updated_calendars.tex
+INPUT tables\updated_calendars.tex
+INPUT .\tables\updated_ablation.tex
+INPUT .\tables\updated_ablation.tex
+INPUT tables\updated_ablation.tex
+INPUT .\tables\preprocessing_missing.tex
+INPUT .\tables\preprocessing_missing.tex
+INPUT tables\preprocessing_missing.tex
+INPUT .\results\eda\a3_extremes.png
+INPUT .\results\eda\a3_extremes.png
+INPUT .\results\eda\a4_calendar.png
+INPUT .\results\eda\a4_calendar.png
+INPUT .\results\eda\a7_pollution_rose.png
+INPUT .\results\eda\a7_pollution_rose.png
+INPUT .\results\eda\a7_response.png
+INPUT .\results\eda\a7_response.png
+INPUT .\results\eda\a9_drift.png
+INPUT .\results\eda\a9_drift.png
+INPUT .\results\eda\a10_categories.png
+INPUT .\results\eda\a10_categories.png
+INPUT .\results\eda\a11_episode_anatomy.png
+INPUT .\results\eda\a11_episode_anatomy.png
+INPUT .\results\eda\a13_lags_interaction.png
+INPUT .\results\eda\a13_lags_interaction.png
+INPUT .\results\eda\a14_imputation.png
+INPUT .\results\eda\a14_imputation.png
+INPUT .\results\eda\a16_station_profiles.png
+INPUT .\results\eda\a16_station_profiles.png
 INPUT main.aux
 INPUT .\main.out
 INPUT .\main.out

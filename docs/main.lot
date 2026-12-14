@@ -1,18 +1,20 @@
-\contentsline {table}{\numberline {1}{\ignorespaces Station PM$_{2.5}$ availability across the complete source snapshot; these counts include dates after the test.}}{6}{table.caption.14}%
-\contentsline {table}{\numberline {2}{\ignorespaces Feature construction before encoding and standardization.}}{13}{table.caption.32}%
-\contentsline {table}{\numberline {3}{\ignorespaces Before-after statistics for the first test cutoff and one-hour horizon. Raw and feature-frame counts cover the complete snapshot; matrix counts describe the selected training example.}}{14}{table.caption.36}%
-\contentsline {table}{\numberline {4}{\ignorespaces Six categories used for the PM\textsubscript {2.5}{} NowCast-based index, with interpretation adapted from VN\_AQI guidance~\citep {vnaqi2019}.}}{16}{table.caption.45}%
-\contentsline {table}{\numberline {5}{\ignorespaces The nine pipelines and their historical training selections.}}{17}{table.caption.48}%
-\contentsline {table}{\numberline {6}{\ignorespaces XGBoost hyperparameter configurations evaluated on the W1Y validation period.}}{19}{table.caption.53}%
-\contentsline {table}{\numberline {7}{\ignorespaces Chronological data split for the final experimental protocol.}}{21}{table.caption.60}%
-\contentsline {table}{\numberline {8}{\ignorespaces Valid and shared station-origin observations per horizon. Days count dates retained in the shared subset.}}{22}{table.caption.67}%
-\contentsline {table}{\numberline {9}{\ignorespaces Validation-selected Y MONTH/XGBoost: shared and all-available test MAE.}}{23}{table.caption.69}%
-\contentsline {table}{\numberline {10}{\ignorespaces Validation-selected W1M/ARIMA: shared and all-available test Macro-F1.}}{23}{table.caption.70}%
-\contentsline {table}{\numberline {11}{\ignorespaces Observed selected PM$_{2.5}$ hours at the first test cutoff (25 November 2026). Counts precede horizon-specific label filtering.}}{24}{table.caption.72}%
-\contentsline {table}{\numberline {12}{\ignorespaces Actual category support in the shared test subset. English labels translate the six project categories.}}{25}{table.caption.80}%
-\contentsline {table}{\numberline {13}{\ignorespaces Fields in the supplied hourly station and weather snapshot.}}{33}{table.13}%
-\contentsline {table}{\numberline {14}{\ignorespaces Feature groups and transformations used by the two notebooks.}}{34}{table.14}%
-\contentsline {table}{\numberline {15}{\ignorespaces Missing numeric inputs before and after imputation for the 25 November 2026, one-hour training example.}}{36}{table.15}%
-\contentsline {table}{\numberline {16}{\ignorespaces Complete shared-test MAE results for all 45 regression combinations.}}{43}{table.16}%
-\contentsline {table}{\numberline {17}{\ignorespaces Complete shared-test Macro-F1 results for all 45 classification combinations.}}{44}{table.17}%
-\contentsline {table}{\numberline {18}{\ignorespaces Model selection within each calendar. Regression uses MAE (lower is better); classification uses Macro-F1 (higher is better). Validation averages daily horizon scores; test averages horizon scores.}}{46}{table.18}%
+\contentsline {table}{\numberline {1}{\ignorespaces Representative PM\textsubscript {2.5}{} forecasting studies and their treatment of training history.}}{5}{table.caption.12}%
+\contentsline {table}{\numberline {2}{\ignorespaces Station identity and location from OpenAQ~\citep {openaqlocations}. Reference monitors belong to the Hanoi Air Quality Monitoring Network; the low-cost sensor is an AirGradient unit.}}{6}{table.caption.16}%
+\contentsline {table}{\numberline {3}{\ignorespaces Station PM$_{2.5}$ availability across the complete source snapshot; these counts include dates after the test.}}{6}{table.caption.17}%
+\contentsline {table}{\numberline {4}{\ignorespaces Feature construction before encoding and standardization.}}{14}{table.caption.35}%
+\contentsline {table}{\numberline {5}{\ignorespaces Before-after statistics for the first test cutoff and one-hour horizon. Raw and feature-frame counts cover the complete snapshot; matrix counts describe the selected training example.}}{15}{table.caption.39}%
+\contentsline {table}{\numberline {6}{\ignorespaces Six categories used for the PM\textsubscript {2.5}{} NowCast-based index, with interpretation adapted from VN\_AQI guidance~\citep {vnaqi2019}.}}{17}{table.caption.48}%
+\contentsline {table}{\numberline {7}{\ignorespaces One forecast day of HAZE, as an algorithm.}}{18}{table.caption.52}%
+\contentsline {table}{\numberline {8}{\ignorespaces Share of hours with an observed PM\textsubscript {2.5}{} reading. Training is the three-month window of the first test day (25 August--24 November), validation is 11--24 November and test is 25 November--8 December.}}{23}{table.caption.70}%
+\contentsline {table}{\numberline {9}{\ignorespaces Pollution in the first training window and in the test period at the two evaluation stations.}}{24}{table.caption.71}%
+\contentsline {table}{\numberline {10}{\ignorespaces Scheduled and eligible observed cases per split and horizon. One case is one station, one forecast issue time and one horizon.}}{26}{table.caption.76}%
+\contentsline {table}{\numberline {11}{\ignorespaces Test MAE and Macro-F1 for the three-month training window.}}{26}{table.caption.78}%
+\contentsline {table}{\numberline {12}{\ignorespaces Observed category support among eligible test cases.}}{27}{table.caption.80}%
+\contentsline {table}{\numberline {13}{\ignorespaces Serving cost per request on one CPU thread, three-month calendar. Median stage times do not add exactly to the end-to-end percentiles.}}{29}{table.caption.84}%
+\contentsline {table}{\numberline {14}{\ignorespaces The nine calendars illustrated for a fit cutoff of 25 November 2026, 00:00 Hanoi time. Date ranges include their first and last listed days.}}{30}{table.caption.87}%
+\contentsline {table}{\numberline {15}{\ignorespaces Historical values for eight alternative calendars are retained from the previous report. The HAZE row is from the newer workbook's So\_sanh\_W3M sheet. The runs and case sets have not been reconciled, so the rows should not be ranked against each other. MAE is in \ensuremath {\mu \mathrm {g}\,\mathrm {m}^{-3}}{}. Training-row counts are retained from the earlier report.}}{31}{table.caption.88}%
+\contentsline {table}{\numberline {16}{\ignorespaces System cost of each calendar with the ensemble. Walk-forward time covers refitting and predicting all four machine-learning methods on 28 forecast days in the earlier report; request times are for one CPU thread. They come from a separate timing sweep across calendars, so the three-month values differ slightly from Table~\ref {tab:system}.}}{32}{table.caption.90}%
+\contentsline {table}{\numberline {17}{\ignorespaces Mean test MAE (\ensuremath {\mu \mathrm {g}\,\mathrm {m}^{-3}}{}) over the three horizons for baselines under sensor outages, compared with daily refitting. These rows are from the workbook's separate outage sheet.}}{33}{table.caption.92}%
+\contentsline {table}{\numberline {18}{\ignorespaces Fields in the supplied hourly station and weather snapshot.}}{39}{table.18}%
+\contentsline {table}{\numberline {19}{\ignorespaces Feature groups and transformations.}}{40}{table.19}%
+\contentsline {table}{\numberline {20}{\ignorespaces Missing numeric inputs before and after imputation for the 25 November 2026, one-hour training example.}}{41}{table.20}%
