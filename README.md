@@ -1,8 +1,24 @@
 # Hanoi PM2.5 forecasting — IntroDS Group 3
 
-Compare **18 forecasting pipelines**: two tasks × nine historical training calendars, with five models per pipeline. The tasks predict PM2.5 concentration and the future VN_AQI PM2.5 NowCast component category at 1, 2, and 3 hours ahead. Models are XGBoost, Random Forest, KNN, ARIMA, and SARIMA.
+Compare **18 task–calendar pipelines**: two outputs × nine historical training calendars. The updated experiment evaluates five base model families—XGBoost, Random Forest, KNN, ARIMA and SARIMA—plus an equal-weight XGBoost–Random Forest ensemble. Each of the 54 model/calendar configurations forecasts PM2.5 concentration and derives its future VN_AQI PM2.5 NowCast-component category at 1, 2 and 3 hours ahead.
 
-The repository includes the source snapshot, measured predictions, fit caches, seven figures, and an executed notebook. Start with the [results report](results/report.md) or [notebook](notebooks/IntroDS_Group3_18_pipelines.ipynb).
+The repository includes the source snapshot, refreshed predictions and fit audits, historical reference artifacts, report figures and executed notebooks. Start with the [current report](docs/main.pdf) or [refreshed-results notebook](notebooks/Updated_Final_Results.ipynb).
+
+The current [LaTeX report](docs/main.tex) and [PDF](docs/main.pdf) present the updated study. Sections 1–4 retain the team's introduction, literature review, preparation and formulation. Sections 5–7 define the nine calendars, diagram the final method, compare all six models under the selected W3M calendar, and evaluate the nine calendars with the ensemble held fixed.
+
+## Updated final experiment
+
+The final notebook's 60-feature, screened and augmented change-prediction pipeline is implemented in `src/hanoi_pm25/updated_pipeline.py`. The nine calendars compare XGBoost, Random Forest, KNN, their equal-weight ensemble, and freshly fitted ARIMA/SARIMA. The latter use screened univariate histories with hourly gaps preserved. Validation covers 11–24 November; testing covers 25 November–8 December. One final configuration is selected by validation MAE and supplies both concentration and category forecasts.
+
+```bash
+python scripts/run_updated_experiments.py --workers 12
+python scripts/analyze_updated_results.py
+python scripts/build_updated_report.py
+```
+
+Updated numerical artifacts are in `results/updated/`; per-job resumable caches are ignored by Git. A manifest rejects incompatible cached runs. The commands below and root-level `results/` describe the original experiment and remain available for historical reproduction. `reports/final_report.tex` is an earlier draft; `docs/main.tex` is authoritative.
+
+The executed [final-results notebook](notebooks/Updated_Final_Results.ipynb) displays the refreshed forecasts, complete comparison, coverage, failure audit and figures. See [report build instructions](docs/README.md) for PDF compilation.
 
 ## Setup
 
@@ -78,8 +94,6 @@ Checks cover moving calendar anchors, leap dates, strict historical target cutof
 
 ## Study scope
 
-Validation uses 11, 18, and 24 November 2026; rolling testing covers 25 November–8 December 2026. Forecasts cover two stations, with eligible ML training observations pooled across six stations. Models refit daily and forecast at 01:00, 07:00, 13:00, and 19:00 local time.
-
-Histories are incomplete. Eight time-series fit-day records are unavailable. Rare categories are poorly represented. Compare models within a horizon and consult all-available metrics as well as shared metrics. These results do not establish statistical significance or causality.
+Validation covers 11–24 November 2026 and rolling testing covers 25 November–8 December 2026. Forecasts are evaluated at stations 4946812 and 6123215 on 111, 112 and 111 cases at one, two and three hours; eligible training observations are pooled across six stations. Models refit daily and forecast at 01:00, 07:00, 13:00 and 19:00 local time.
 
 See [methodology](docs/methodology.md), [data notes](data/README.md), and [migration notes](docs/repository-structure.md). No license has been assigned; confirm project and upstream data permissions before redistribution.

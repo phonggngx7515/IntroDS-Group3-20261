@@ -5,7 +5,11 @@
   \usepackage[T5]{fontenc}
 \else
   \usepackage{fontspec}
-  \setmainfont{Times New Roman}
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}}
+    {\IfFontExistsTF{Liberation Serif}
+      {\setmainfont{Liberation Serif}}
+      {\setmainfont{TeX Gyre Termes}}}
 \fi
 \usepackage{geometry}
 \geometry{top=1.9cm,bottom=1.9cm,left=2.2cm,right=2.2cm}
@@ -42,6 +46,16 @@
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{3em}
 \captionsetup{font=small,labelfont=bf}
+
+% Consistent, compact table typography; prose retains its original spacing.
+\newcommand{\reporttablestyle}{%
+  \setstretch{1.0}%
+  \renewcommand{\arraystretch}{1.2}%
+  \setlength{\tabcolsep}{5pt}}
+\AddToHook{env/table/begin}{\reporttablestyle}
+\AddToHook{env/longtable/begin}{\small\reporttablestyle}
+\captionsetup[table]{justification=raggedright,singlelinecheck=false,skip=7pt}
+
 \lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
 \newcommand{\pmfine}{PM\textsubscript{2.5}}
 \newcommand{\unit}{\ensuremath{\mu\mathrm{g}\,\mathrm{m}^{-3}}}
@@ -72,23 +86,20 @@
 \clearpage
 \pagenumbering{roman}
 \begin{abstract}
-This project evaluates how historical training-data selection affects short-term
-air-pollution prediction in Hanoi. Nine training calendars are combined with two
-tasks, \pmfine{} regression and future PM$_{2.5}$ NowCast-component category
-classification, to form 18 pipelines. XGBoost, Random Forest, K-nearest neighbors,
-ARIMA and SARIMA are evaluated at one-, two- and three-hour horizons, producing
-90 model-pipeline combinations and 270 test metric rows. The supplied hourly
-snapshot contains six stations; forecasts are evaluated at two stations during
-25 November-8 December 2026, following three validation dates. Models refit daily
-using observations available before that day's cutoff. Validation selects
-yearly-month XGBoost for regression and trailing-one-month ARIMA for
-classification. Their mean shared-test MAE and Macro-F1 are 8.505~\unit{} and
-0.753, respectively. Monthly-week training improves mean regression MAE over
-monthly-day training for all three machine-learning methods, while narrow
-yearly-day samples perform poorly. However, incomplete history, eight unavailable
-time-series fit-day records, severe-event exclusions and sparse high-pollution
-classes limit the conclusions. The study supports careful temporal selection and
-coverage auditing.
+This project compares historical training selection for short-term Hanoi
+PM$_{2.5}$ concentration and derived NowCast-category forecasts. Nine calendars
+are evaluated with XGBoost, Random Forest, KNN, their equal-weight ensemble and
+freshly fitted ARIMA/SARIMA under daily chronological refitting. ML uses the
+updated 60-feature, quality-screened and augmented pipeline; time-series fits
+retain gaps on their actual hourly grid. Validation on 11--24 November selects
+W3M/Ensemble as the final concentration model. On the fixed rolling test,
+25 November--8 December 2026, mean shared-test MAE is 7.562~\unit{} and
+persistence-relative skill is 18.8\%, with a daily-block bootstrap interval
+of [2.8\%, 30.1\%]. The same forecast path supplies the category output.
+The main results compare all methods under W3M; the calendar ablation holds the final ensemble fixed. All-available
+scores, missing-fit logs and category support qualify the headline results:
+incomplete history, excluded events, rare severe categories and a two-station,
+two-week test limit generalization.
 \end{abstract}
 \tableofcontents
 \clearpage
@@ -587,8 +598,8 @@ departs from those conditions. These fields use concurrent station readings.
 \begin{table}[htbp]
 \centering\small
 \caption{Feature construction before encoding and standardization.}\label{tab:feature-counts}
-\begin{tabular}{lrrr}
-\toprule Group & Raw fields & Added & Final inputs \\
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule \textbf{Group} & \textbf{Raw fields} & \textbf{Added} & \textbf{Final inputs} \\
 \midrule
 Concentration and weather & 11 & 0 & 11 \\
 Derived numerical and calendar features & 0 & 49 & 49 \\
@@ -596,7 +607,7 @@ Station identifier (categorical) & 1 & 0 & 1 \\
 Timestamp (index, not direct input) & 1 & 0 & 0 \\
 \midrule Total & 13 & 49 & 60 $+$ ID \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \par\raggedright\footnotesize The count excludes missingness indicators and station one-hot columns, which are created during subsequent processing.\par
 \end{table}
 
@@ -660,8 +671,8 @@ Appendix~\ref{app:engineered-features}.
 \begin{table}[htbp]
 \centering\small
 \caption{Before-after statistics for the first test cutoff and one-hour horizon. Raw and feature-frame counts cover the complete snapshot; matrix counts describe the selected training example.}\label{tab:preprocess-before-after}
-\begin{tabular}{p{0.35\linewidth}rrr}
-\toprule & Raw & Feature frame & Processed matrix \\
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule & \textbf{Raw} & \textbf{\shortstack{Feature\\frame}} & \textbf{\shortstack{Processed\\matrix}} \\
 \midrule
 Rows & 157,680 & 157,680 & 36,975 \\
 Fields / matrix columns & 13 & 60 $+$ ID & 95 \\
@@ -671,7 +682,7 @@ Duplicate station-time keys & 0 & 0 & N/A \\
 Infinite numeric cells & 0 & 0 & 0 \\
 Negative PM$_{2.5}$ values & 0 & 0 & N/A \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \par\raggedright\footnotesize $^{a}$ Numeric predictor cells only; the raw percentage uses all 13 fields. The processed matrix includes synthetic rows and omits explicit keys, so station-time checks do not apply.\par
 \end{table}
 
@@ -761,8 +772,8 @@ the overall index for all pollutants.
 \begin{table}[htbp]
 \centering\small
 \caption{Six categories used for the \pmfine{} NowCast-based index, with interpretation adapted from VN\_AQI guidance~\citep{vnaqi2019}.}\label{tab:problem-categories}
-\begin{tabularx}{\linewidth}{cllX}
-\toprule Code & Index & Category & General interpretation \\
+\begin{tabularx}{\linewidth}{@{}cll>{\raggedright\arraybackslash}X@{}}
+\toprule \textbf{Code} & \textbf{Index} & \textbf{Category} & \textbf{General interpretation} \\
 \midrule
 0 & 0 to 50 & Good & Good air quality, with low health concern. \\
 1 & 51 to 100 & Moderate & Generally acceptable; sensitive people may be affected. \\
@@ -780,447 +791,333 @@ same way using observed concentrations. Appendix~\ref{app:nowcast} gives the
 weighting and index conversion used in this project.
 
 \section{Methodology}\label{sec:methodology}
-We construct nine forecasting pipelines that differ in how they select historical
-training data. Each applies the data preparation in Section~\ref{sec:data} and
-the prediction tasks in Section~\ref{sec:target}. This design examines whether
-recent continuous history or observations from matching calendar periods provide
-more useful training data for short-term \pmfine{} forecasting.
-The question is a trade-off between \emph{recency}, \emph{seasonal relevance}
-and \emph{sample size}. A short recent window follows current conditions but
-contains fewer observations. A longer window includes more history and seasons,
-but may also include conditions that differ from the forecast period. Matching
-calendar periods narrows the temporal context, at the cost of discarding much
-of the available record. The comparison tests these choices empirically rather
-than assuming that one selection principle is always preferable.
+\subsection{Historical training calendars and experimental rationale}
+A training calendar defines the historical hours available for fitting on a
+forecast day. Let $d$ be that day's midnight cutoff and $S_c(d)$ the union of
+periods selected by calendar $c$. Table~\ref{tab:updated-calendars} defines all
+nine alternatives. Their common three-year limit makes the requested history
+comparable across experiments. Effective sample size depends on station coverage.
+\reporttable{updated_calendars}
 
-\subsection{Design of the nine pipelines}
-The nine pipelines use three selection principles. The first four take continuous
-windows of different lengths, allowing us to examine how the amount and recency of
-history affect the result. The next two select matching days or weeks from earlier
-months to compare narrow and broader monthly samples. The last three select
-matching days, weeks or months from earlier years to examine seasonal matching at
-different levels of temporal detail. Table~\ref{tab:calendars} defines each
-pipeline and its purpose.
+In this example, monthly matching means using the 25th of each earlier month;
+yearly matching means using 25 November in earlier years. A week is the entire
+Monday--Sunday block containing that anchor date and can cross a month boundary.
+Thus Y\_WEEK includes 25 November--1 December 2024. The superscript $*$ marks
+an oldest block clipped at the three-year lower boundary, 25 November 2023.
+For instance, the week 20--26 November 2023 contributes 25--26 November only.
+Each listed date contributes its hourly observations, subject to availability
+and the training-label rules below.
 
-\begin{table}[htbp]
-\centering\small
-\caption{The nine pipelines and their historical training selections.}\label{tab:calendars}
-\begin{tabularx}{\linewidth}{l p{0.36\linewidth} X}
-\toprule
-Pipeline & Historical observations selected & Purpose \\
-\midrule
-W1M & Previous 1 month & Emphasize the most recent conditions. \\
-W3M & Previous 3 months & Broaden the recent sample. \\
-W1Y & Previous 1 year & Include recent history across seasons. \\
-W3Y & Previous 3 years & Include the longest permitted history. \\
-M\_DAY & Matching calendar day in each previous month. & Compare narrow monthly samples. \\
-M\_WEEK & Week containing each monthly matching date. & Add context around monthly matches. \\
-Y\_DAY & Matching calendar day in each previous year. & Select closely matched annual dates. \\
-Y\_WEEK & Week containing each yearly matching date. & Add context around annual matches. \\
-Y\_MONTH & Month containing each yearly matching date. & Include a broader seasonal sample. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+The calendars examine three complementary hypotheses. First, the four
+\textbf{trailing windows} test the trade-off between recent conditions and the
+amount of training data: one month emphasizes recency, three months adds more
+recent variation, and one or three years includes a wider seasonal history.
+Second, \textbf{monthly matching} tests whether the same day of month, or the
+week surrounding it, supplies useful repeated calendar context. Comparing day
+and week blocks also reveals sensitivity to sparse sampling. Third,
+\textbf{yearly matching} tests whether observations around an anniversary date
+are informative across years. Expanding from a day to a week or month admits
+more observations and variation around the seasonal anchor. Together these
+choices separate practical questions about recency, seasonal alignment and
+block width within one experimental framework.
 
-\textbf{Continuous-history pipelines.} W1M uses the most recent month, while
-W3M expands the window to include the preceding three months. Comparing them
-examines whether additional recent observations are useful. W1Y extends the
-selection to a full annual cycle, and W3Y allows up to three years of history.
-The W1Y and W3Y comparison examines whether older observations provide useful
-information beyond the most recent year. These comparisons change several
-properties at once, including sample size, recency and seasonal coverage; they
-do not isolate a causal effect of training length.
-
-\textbf{Monthly matching pipelines.} M\_DAY selects the calendar day containing
-the corresponding date in each earlier month, whereas M\_WEEK selects the
-Monday-to-Sunday week containing that date. For a cutoff on 25 November 2026,
-the first monthly anchor is 25 October 2026: M\_DAY selects that day and
-M\_WEEK selects 19 to 25 October. The two pipelines use the same anchors but
-different block widths. Their comparison asks whether the additional hours
-surrounding each matching day improve the usefulness of the training sample.
-
-\textbf{Yearly matching pipelines.} Y\_DAY, Y\_WEEK and Y\_MONTH use the
-corresponding date in previous years as their anchors. With the same 25 November
-2026 cutoff, the first anchor is 25 November 2025: the three pipelines select
-that day, its Monday-to-Sunday week, or November 2025, respectively. They retain
-historical observations near the same time of year while varying the amount of
-context around each anchor. Y\_DAY prioritizes a close calendar match;
-Y\_WEEK and Y\_MONTH progressively trade that specificity for more observations.
-
-We rebuild the selected periods at the start of each forecast day. Monthly
-matches use up to 36 earlier monthly anchors; yearly matches use up to three
-earlier yearly anchors. Weeks run from Monday through Sunday. All periods are
-restricted to the three years before the daily cutoff, and the available
-observations determine the actual sample size. Figure~\ref{fig:calendar}
-illustrates the resulting selections at the first test cutoff.
-\resultfigure{training_calendar.png}{0.98}{Historical periods selected by the nine pipelines at the first test cutoff.}{fig:calendar}
-
-The requested period and the observed sample are different quantities. For
-example, at the first test cutoff, W1Y contains 8,406 observed \pmfine{} hours
-at Nhan Chinh and 8,531 at Ocean Park, whereas Y\_DAY contains 24 at each site
-(Table~\ref{tab:training-support}). These are observed hours before
-horizon-specific eligibility and quality filtering. The machine-learning
-training sample pools eligible rows from all six stations, so the two station
-counts are examples rather than the complete training-set size.
-
-Let $S_k(d)$ denote the periods selected by pipeline $k$ at daily cutoff $d$.
-For a forecast horizon $h$, a historical example with origin $t$ is eligible
-when
+Each monthly date offset steps back 1--36 months; each yearly offset steps back
+1--3 years. A matching week starts on Monday and ends after Sunday. Date offsets
+handle shorter months and leap years, and all blocks are clipped to
+$[d-3\text{ years},d)$. Supervised ML training examples satisfy
 \begin{equation}
- t\in S_k(d),\qquad t+h\in S_k(d),\qquad t+h<d.
+ t\in S_c(d),\qquad t+h\in S_c(d),\qquad t+h<d,
+ \quad h\in\{1,2,3\}.
 \end{equation}
-We additionally require the current concentration, future concentration and
-future category to be observed. Thus both the input and its target belong to
-the selected history and precede the cutoff. A pipeline is evaluated for a
-particular day and horizon when at least 30 eligible training rows remain after
-screening. The data used to construct lagged context may precede a selected
-period, provided they are available at the historical input time.
-The two membership conditions also exclude examples that start near the end of
-a selected block but have their target outside the selected periods. Since
-$S_k(d)$ is a union of blocks, the check is applied to that union; it does not
-require origin and target to belong to the same individual block.
+The current day is excluded from fitting. Historical context used to construct
+lag features can precede a selected block. Selection moves with every forecast
+day, preserving the operational order in which observations become available.
 
-\subsection{Forecasting procedure}
-For every eligible pipeline, day and horizon, we use the same 60 numerical
-features and station indicators. We screen suspicious training readings, add
-interpolated high-concentration examples, and fit imputation and scaling on the
-selected training data as described in Section~\ref{sec:data}. Each forecast
-estimates the change from the current concentration; the predicted change is
-added to the current reading and clipped at zero. The resulting three-hour
-concentration path is converted to \pmfine{} categories using the NowCast-based
-mapping in Section~\ref{sec:target}.
+\subsection{Selected final method: W3M with an equal-weight ensemble}
+The final configuration combines the \textbf{trailing-three-month calendar
+(W3M)} with an \textbf{XGBoost--Random Forest ensemble}. W3M selects
+$S_{\mathrm{W3M}}(d)=[d-3\text{ calendar months},d)$.
+For example, the 25 November 2026 fit uses eligible hours from 25 August through
+24 November. The preparation in Section 3 supplies 60 numerical predictors,
+station encoding, quality screening and high-target augmentation. Imputation
+and scaling are fitted separately for each day and horizon on eligible training examples.
 
-We fit a separate change-prediction function for each pipeline, day and horizon.
-For a selected training set $\mathcal{D}_{k,d,h}$ of $n$ rows, let
-$\Delta_i=p_{i,t+h}-p_{i,t}$ be the observed change and $\mathbf z_i$ the
-processed input. The training target is the change rather than the absolute
-concentration.
-
-\textbf{XGBoost.} We use gradient-boosted regression trees with the absolute-error
-objective (\code{reg:absoluteerror})~\citep{xgboost}. Its data-loss term for a
-change-prediction function $f$ is
-\begin{equation}
- \mathcal L_{\mathrm{abs}}(f)=\frac{1}{n}
- \sum_{i=1}^{n}\left|\Delta_i-f(\mathbf z_i)\right|.
-\end{equation}
-The absolute loss measures the magnitude of each error without squaring it,
-which reduces the relative weight of large residuals compared with squared error.
-We use the histogram tree method, row subsampling of 0.9, column subsampling of
-0.9 and random seed 42. We tune the number of boosting rounds, maximum tree depth
-and learning rate over the six configurations in Table~\ref{tab:xgb-grid}.
-
-\begin{table}[htbp]
-\centering\small
-\caption{XGBoost hyperparameter configurations evaluated on the W1Y validation period.}\label{tab:xgb-grid}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule Configuration & Boosting rounds & Maximum depth & Learning rate \\
-\midrule
-1 & 80 & 4 & 0.05 \\
-2 & 200 & 4 & 0.05 \\
-3 & 400 & 4 & 0.03 \\
-4 & 200 & 3 & 0.05 \\
-5 & 200 & 6 & 0.05 \\
-6 & 400 & 6 & 0.02 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-We fit each configuration on W1Y at each validation cutoff and horizon, then
-choose the configuration with the lowest mean absolute concentration error over
-the available validation predictions. We use that selected configuration for
-all nine pipelines. Selection is performed before test evaluation.
-
-\textbf{Random Forest.} We fit 80 regression trees using bootstrap samples,
-maximum depth 12, minimum two samples per leaf, square-root feature sampling and
-random seed 42~\citep{sklearn-ensemble}. Each tree uses squared-error impurity
-to select splits and predicts the mean target change within its terminal leaf.
-For a node $A$, its impurity is
-\begin{equation}
- I(A)=\frac{1}{|A|}\sum_{i\in A}(\Delta_i-\overline{\Delta}_A)^2,
-\end{equation}
-where $\overline{\Delta}_A$ is the mean change in the node. Averaging the 80
-tree outputs gives the Random Forest estimate of the concentration change.
-
-\textbf{K-nearest neighbours.} We use seven neighbours and inverse-distance
-weighting in the processed feature space~\citep{sklearn-knn}. For nonzero
-distances $d_i$ to the selected neighbours $N_7(\mathbf z)$, the estimated change is
-\begin{equation}
- \widehat{\Delta}(\mathbf z)=
- \frac{\sum_{i\in N_7(\mathbf z)} d_i^{-1}\Delta_i}
- {\sum_{i\in N_7(\mathbf z)} d_i^{-1}}.
-\end{equation}
-KNN stores the selected training examples and predicts by distance-weighted
-averaging; it does not optimize a separate parametric training loss. Exact
-distance-zero matches are handled by the implementation as exact matches.
-
-\textbf{Ensemble.} The fourth method averages the XGBoost and Random Forest
-concentration forecasts with equal weights:
-\begin{equation}
- \widehat p^{\mathrm{ens}}_{s,t+h}=
- \frac{\widehat p^{\mathrm{XGB}}_{s,t+h}+
-       \widehat p^{\mathrm{RF}}_{s,t+h}}{2}.
-\end{equation}
-The two component concentrations are clipped at zero before averaging. We do
-not fit a separate loss or learn ensemble weights. Category outputs are derived
-from each resulting concentration path using the mapping in
-Section~\ref{sec:target}; no separate classification loss is fitted.
-
-The persistence reference repeats the current concentration at all three
-horizons and retains the current category. It establishes the error and category
-agreement obtained without estimating a change. Saved ARIMA and SARIMA results
-from the earlier experiment are also compared on test keys shared with the
-current predictions; their historical forecasts were generated using the earlier
-experiment's preparation and should be interpreted in that context.
-
-\subsection{Chronological evaluation}
-We validate on 11 to 24 November 2026 and test on 25 November to 8 December
-2026. On each day, training is rebuilt using a midnight cutoff; forecasts are
-issued at 01:00, 07:00, 13:00 and 19:00 Hanoi time for one, two and three
-hours ahead. As evaluation moves forward, observations from an earlier test day
-can enter later training selections once they precede the new cutoff.
-
-For each pipeline and method, we calculate concentration error and category
-performance separately at each horizon over the available station and issue-time
-observations. We then average the available horizon scores and select a pipeline
-and method separately for each task on validation: minimum MAE for concentration
-and maximum Macro-F1 for categories. The category score averages F1 over the
-classes present in the corresponding observed outcomes. Test observations are
-used to report the selected configurations. The same validation period is used
-for XGBoost tuning and configuration selection.
-
-The nine pipelines and four forecasting methods form 36 combinations. Each
-produces a concentration and a category at three horizons when the required
-training and target observations are available.
-
-Section~\ref{sec:results} reports the saved results of the earlier 18-pipeline
-experiment separately.
-
-\section{Results}\label{sec:results}
-\subsection{Training, validation and test split}
-We divide the observations chronologically to reflect the order in which they
-become available. The validation and test periods each cover 14 consecutive
-days. For each forecast day, the training data consist of eligible historical
-observations selected by the pipeline before that day's midnight cutoff.
-Table~\ref{tab:temporal-split} summarizes the roles of the three sets.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Chronological data split for the final experimental protocol.}\label{tab:temporal-split}
-\begin{tabularx}{\linewidth}{l p{0.31\linewidth} X}
-\toprule Set & Period & Role \\
-\midrule
-Training & Historical periods before each daily cutoff & Fit the data transformations and prediction functions. \\
-Validation & 11 to 24 November 2026 & Tune XGBoost and select pipeline and prediction method. \\
-Test & 25 November to 8 December 2026 & Report performance on later observations. \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The training period is rebuilt for every day and pipeline, rather than fixed
-once for the whole experiment. For example, on 25 November, W1Y selects the
-preceding year, while W1M selects the preceding month. Both input and target
-times must lie in the selected history and the target must precede the cutoff.
-As the cutoff advances, earlier validation or test observations may enter a
-later day's training set once they are historical. At each issue time, forecasts
-are evaluated one, two and three hours ahead at Nhan Chinh and Ocean Park.
-
-The metrics and results below describe the saved earlier experiment, whose
-validation used 11, 18 and 24 November 2026. Its test period is the same as
-the one in Table~\ref{tab:temporal-split}.
-
-\subsection{Metrics and common-observation comparison}
-For $n$ eligible observations, regression metrics include
+For each horizon, XGBoost and Random Forest estimate the change from the current
+concentration. Their component concentration forecasts are
 \begin{align}
- \operatorname{MAE}&=\frac1n\sum_{i=1}^{n}|y_i-\widehat y_i|,\\
- \operatorname{RMSE}&=\sqrt{\frac1n\sum_{i=1}^{n}(y_i-\widehat y_i)^2},\\
- R^2&=1-\frac{\sum_i(y_i-\widehat y_i)^2}{\sum_i(y_i-\bar y)^2}.
+ \widehat p^{X}_{s,t+h}
+ &=\max\{0,p_{s,t}+f^{X}_{d,h}(\mathbf z_{s,t})\},\\
+ \widehat p^{RF}_{s,t+h}
+ &=\max\{0,p_{s,t}+f^{RF}_{d,h}(\mathbf z_{s,t})\}.
 \end{align}
-MAE is primary, with lower values preferred. Station-macro MAE, which averages
-station-level MAEs, is also exported. Pooled MAE and station-macro MAE have
-different weighting when station sample counts differ.
-
-For classification, the primary metric is
-\begin{equation}
- \operatorname{MacroF1}=\frac1{|C|}\sum_{k\in C}
- \frac{2\operatorname{TP}_k}{2\operatorname{TP}_k+\operatorname{FP}_k+\operatorname{FN}_k},
+The ensemble is the arithmetic mean of these clipped forecasts:
+\begin{equation}\label{eq:final-ensemble}
+ \widehat p^{E}_{s,t+h}
+ =0.5\widehat p^{X}_{s,t+h}+0.5\widehat p^{RF}_{s,t+h}.
 \end{equation}
-where $C$ is the set of categories actually present in the comparison subset.
-Undefined class contributions are assigned zero. Accuracy, balanced accuracy,
-weighted F1 and Macro-F1 over all six fixed categories are secondary outputs.
-Because the actual-present label set changes with horizon, comparisons are most
-direct within a horizon.
+The weights are fixed at 0.5 for every station, day and horizon. Averaging can
+offset component errors when the two tree ensembles respond differently to a
+case. Its empirical value is assessed through their individual and combined
+scores. The resulting three-hour path is appended to recent observed history
+to obtain the six-level NowCast-component categories defined in Section 4.
+Figure~\ref{fig:final-method} links daily fitting to these two final outputs.
 
-Primary metrics use the intersection of station-origin-horizon keys available
-across estimable combinations within each split. All-available metrics retain
-each combination's own keys and are reported separately; their sample sizes
-are not necessarily identical across models. An unavailable fit is recorded as
-missing, not assigned a score of zero.
+\begin{figure}[H]
+\centering
+\begingroup\setstretch{1.0}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,
+ box/.style={draw=VinBlue,rounded corners=3pt,fill=VinBlue!6,
+             text width=4.3cm,minimum height=1.7cm,align=center},
+ flow/.style={->,thick,draw=VinBlue},
+ learned/.style={->,thick,dashed,draw=VinBlue}]
+\node[box] (history) at (0,0) {\textbf{Historical records}\\Hourly observations\\before cutoff $d$};
+\node[box] (prepare) at (5,0) {\textbf{W3M preparation}\\60 causal predictors\\Select and screen rows\\Augment; fit transforms};
+\node[box] (fit) at (10,0) {\textbf{Daily fitting}\\XGBoost and RF\\Horizon models $h=1,2,3$};
+\node[box] (current) at (0,-3.6) {\textbf{Inputs at time $t$}\\PM and recent history\\Weather and neighbors\\Calendar variables};
+\node[box] (transform) at (5,-3.6) {\textbf{Forecast features}\\Construct 60 inputs\\Use fitted imputation\\Scaling; station ID};
+\node[box] (predict) at (10,-3.6) {\textbf{Component forecasts}\\Predict changes\\Add current PM\\Clip at zero};
+\node[box] (ensemble) at (10,-7.2) {\textbf{Equal-weight ensemble}\\$\widehat p_h^{E}=\tfrac12(\widehat p_h^{X}+\widehat p_h^{RF})$};
+\node[box] (path) at (5,-7.2) {\textbf{Concentration output}\\Ensemble path\\1h, 2h and 3h};
+\node[box] (category) at (0,-7.2) {\textbf{Category output}\\Recent history + path\\NowCast\\Six category codes};
+\draw[flow] (history) -- (prepare);
+\draw[flow] (prepare) -- (fit);
+\draw[flow] (current) -- (transform);
+\draw[flow] (transform) -- (predict);
+\draw[flow] (predict) -- (ensemble);
+\draw[flow] (ensemble) -- (path);
+\draw[flow] (path) -- (category);
+\draw[learned] (prepare) -- node[right,font=\scriptsize]{fitted transformations} (transform);
+\draw[learned] (fit) -- node[right,font=\scriptsize]{fitted models} (predict);
+\draw[flow] (current) -- node[left,font=\scriptsize]{recent history} (category);
+\end{tikzpicture}}
+\endgroup
+\caption{The final W3M/Ensemble method. The top row is repeated at each daily cutoff. Solid arrows show observation and forecast flow; dashed arrows transfer fitted transformations and models to inference.}\label{fig:final-method}
+\end{figure}
 
+\subsection{Comparison models and chronological evaluation}
+The study evaluates six methods under each of the nine calendars, yielding
+54 configurations with concentration and category outputs at three horizons.
+XGBoost~\citep{xgboost} uses absolute-error loss, histogram trees, row and column
+subsampling of 0.9 and seed 42. Validation on W1Y selects 400 boosting
+rounds, depth 6 and learning rate 0.02 from six candidate settings.
+Random Forest~\citep{sklearn-ensemble} uses 80 trees, depth 12, minimum leaf size
+2 and square-root feature sampling. KNN~\citep{sklearn-knn} uses seven neighbors
+and inverse-distance weighting. These three ML methods use the same preparation
+and change target; the ensemble follows Equation~\ref{eq:final-ensemble}.
 
-\subsection{Coverage and unavailable fits}
-\reporttable{coverage}
-All 90 combinations have predictions somewhere in each split. However, eight
-yearly-day ARIMA/SARIMA fit-day records on 30 November, 1 December and
-2 December lack the minimum selected observed hours. Consequently, shared test
-coverage falls to 95, 96 and 95 keys at one, two and three hours, respectively.
-Each horizon excludes 16 otherwise-valid keys. Nominal test scheduling allows
-112 station-origin keys per horizon; target availability already reduces this
-to 111 keys at one and three hours before the common intersection is applied.
+The univariate comparisons are ARIMA$(1,0,1)$ and
+SARIMA$(1,0,1)(1,0,0)_{24}$, each with a constant trend, fitted using the
+state-space implementation~\citep{sarimax}. Daily historical quality flags mask
+suspicious readings while retaining the actual hourly grid. These models use
+observed station histories with training-fitted standardization. Their fit
+requires at least 12 selected observations and optimizer convergence; failed
+fits are logged. After up to 60 initial optimization iterations, a Powell retry
+allows 45 iterations. Parameters remain fixed intraday while states condition on
+recent observed readings. A persistence reference repeats the latest
+concentration and category.
 
-The exclusions remove several high-concentration cases. Shared comparisons
-control the evaluation sample but are conditional on a subset that can
-underrepresent severe events. They should be read with all-available scores
-rather than treated as a complete operational test.
+Validation covers 11--24 November 2026 and the rolling test covers
+25 November--8 December. Models refit at midnight and issue forecasts at 01:00,
+07:00, 13:00 and 19:00 Hanoi time. The final model/calendar minimizes the mean
+of the three validation-horizon MAEs; the same configuration supplies both
+reported outputs. Comparison scores use the intersection of valid
+station/time forecast cases across all configurations within each split and horizon.
+The selected method also receives an all-available assessment to quantify the
+effect of excluded observations.
+\section{Results}\label{sec:results}
+\subsection{Evaluation measures and coverage}
+Concentration accuracy is measured primarily by
+$\mathrm{MAE}=n^{-1}\sum_i|p_i-\widehat p_i|$ in \unit{}, with lower values
+preferred. RMSE emphasizes large residuals and $R^2$ summarizes explained
+variation. Category evaluation uses accuracy and Macro-F1, which averages
+classwise F1 over the actual-present categories. Each horizon therefore has its
+own category support. Unweighted horizon means summarize the three lead times.
 
-\subsection{Validation-selected configurations}
-Validation selects \code{Y_MONTH}/XGBoost for regression, with mean validation
-MAE 8.593~\unit{}. Its shared-test MAEs are 5.586, 9.881 and 10.048~\unit{},
-giving an unweighted horizon mean of 8.505~\unit{}.
-Its shared-test RMSEs are 7.349, 13.373 and 14.045~\unit{}, and its $R^2$
-values are 0.907, 0.729 and 0.733, respectively.
-\reporttable{selected_reg}
+One \textbf{evaluation case} is a forecast for one station, issued at one time,
+at one lead time. For example, a forecast issued at Nhan Chinh at 07:00 on
+25 November with a two-hour horizon is one case, whose target time is 09:00.
+Concentration and category scores describe two outputs for that same case.
+Observed outcomes are checked after the target hour for retrospective scoring.
+\reporttable{updated_coverage}
 
-For classification, validation selects \code{W1M}/ARIMA with mean validation
-Macro-F1 0.814. Shared-test Macro-F1 is 0.905, 0.783 and 0.572 across horizons,
-with an unweighted mean of 0.753. The corresponding accuracies are 0.905,
-0.823 and 0.758. These accuracy values do not establish reliable performance
-on the rarest categories.
-\reporttable{selected_class}
+In Table~\ref{tab:updated-coverage}, \textbf{split} distinguishes validation
+(model selection) from test (performance assessment), and \textbf{horizon}
+is the time between issuing the forecast and its target hour. The case-count
+columns have the following meanings:
+\begin{description}
+\item[Eligible cases:] Observed data provide the current concentration and
+NowCast, the future concentration, and the future category needed for evaluation.
+Predictor gaps are handled by the preprocessing in Section 3.
+\item[Common cases:] Eligible cases for which all 54 configurations produce
+both forecast outputs. Every compared model uses these same cases in its score.
+\item[Outside common set:] Eligible cases minus common cases. At least one
+configuration lacks a forecast, often because a historical selection has too
+few observations or its time-series fit fails.
+\item[Dates with common cases:] The number of calendar dates contributing at
+least one common case. Some dates contribute only part of their scheduled cases.
+\end{description}
 
-All-available regression MAEs increase to 5.855, 10.679 and 12.554~\unit{}.
-Classification all-available Macro-F1 is 0.929, 0.828 and 0.772. The direction of
-a coverage effect differs across metrics: classification label composition
-also changes, with five actual categories at every all-available horizon.
-Therefore, the all-available and shared Macro-F1 differences cannot be
-attributed solely to harder or easier observations.
+Each split has 14 days, two forecast stations and four issue times per day,
+giving $14\times2\times4=112$ scheduled cases per horizon. Missing required
+observations reduce the eligible count. For the
+one-hour test, 111 cases are eligible, 95 are common, and 16 lie outside the
+common set. Those 95 cases span 13 dates. The counts describe forecast events;
+each of the 54 configurations is evaluated on that common set.
+The refreshed runs contain 10 unavailable fit records. The common-case
+benchmark controls which outcomes enter model comparisons. The assessment below
+also retains the complete set of available forecasts from the final method.
 
-For context, the lowest \emph{observed test} mean MAE among all configurations is
-8.198~\unit{} for \code{W3Y}/XGBoost. The highest observed test mean Macro-F1 is
-0.778 for \code{W3M}/ARIMA. These are descriptive test rankings, not alternative
-validation selections or evidence of a statistically significant advantage.
+\subsection{Final comparison: all models under W3M}
+W3M/Ensemble achieves the lowest mean validation MAE across all 54
+configurations, 7.119~\unit{}. Table~\ref{tab:updated-final} compares
+\textbf{every model under the selected W3M calendar}, alongside persistence.
+The bold row identifies the final method.
 
-\subsection{History length and calendar granularity}\label{sec:history}
-XGBoost mean shared-test MAE is 8.207~\unit{} with a one-year trailing window
-and 8.198~\unit{} with a three-year requested window. The difference is about
-0.009~\unit{} and does not establish a reliable benefit from the longer window.
-Actual additional data are also station dependent: at the first test cutoff,
-station 4946812 contributes 8,406 observed hours to W1Y versus 11,786 to W3Y,
-whereas station 6123215 contributes 8,531 versus 8,902.
-\reporttable{training_support}
+\reporttable{updated_final}
 
-Monthly-week training improves mean regression MAE over monthly-day training
-for all three machine-learning models. For example, XGBoost MAEs change from
-6.738/11.450/11.553 to 5.812/8.849/10.979~\unit{} across the three horizons.
-Broader yearly-month training improves mean classification Macro-F1 over
-yearly-day training for all five models. These patterns are consistent with
-the increased observed support of wider blocks, but do not isolate a causal
-effect of block width: sample size, recency and composition all change.
+The ensemble improves validation MAE over both components: 7.119 versus
+7.233 for XGBoost and 7.210 for Random Forest. On the shared test,
+the ensemble's mean MAE is 7.562~\unit{}, compared with 7.557 for XGBoost,
+7.712 for Random Forest and 9.312 for persistence. The 0.005~\unit{}
+test difference between the ensemble and XGBoost shows their closely matched
+performance in this window. ARIMA and SARIMA have mean test MAEs of
+8.583 and 8.526~\unit{}, respectively, and KNN has 9.158~\unit{}.
 
-The yearly-day strategy is especially fragile. At the first cutoff, each
-forecast station has only 24 selected observed hours. Yearly-day XGBoost
-regression MAEs are 9.552, 15.708 and 16.708~\unit{}, while yearly-day KNN
-classification Macro-F1 is 0.390, 0.305 and 0.273. Such sparse samples provide
-little support for generalizing date-specific patterns.
-\resultfigure{model_scores.png}{0.98}{Shared-test model scores across calendars and horizons. Interpret regression and classification on their respective scales and compare classification within each horizon.}{fig:scores}
+For the final method, MAEs are 5.038/8.584/9.065~\unit{} and increase with lead time.
+RMSEs are 6.797/12.592/13.555~\unit{}, indicating a contribution from larger
+residuals. Its derived category Macro-F1 is 0.932/0.813/0.616; at three hours this is
+0.616 compared with 0.528 for persistence. These same-horizon comparisons
+account for the category set used in each score.
 
-Across the nine strategies, the mean test MAE of a given model varies by a median
-of 9.6~\unit{}, whereas changing the model under a given strategy varies it by a
-median of 3.2~\unit{} (Figure~\ref{fig:history}). The relationship is nonlinear.
-With 24 observed hours per forecast station, MAE lies between 14.0 and
-22.4~\unit{}; from about 600 to more than 10,000 hours it remains between 8.2 and
-9.5~\unit{} for every model except nearest neighbors. The contrast is driven by
-very sparse selections. Excluding the same-day yearly strategy lowers the share of the total sum of squares in mean MAE explained by the main effect of history from 77\% to 28\%, and raises that of the model from 12\% to 58\%. A selection rule should therefore secure enough
-observed data before it seeks seasonal similarity.
-\resultfigure{history_effect.png}{0.85}{Mean one- to three-hour test MAE on shared cases against the observed training hours that each selection strategy provides per forecast station at the first test date. Machine-learning models additionally pool rows from other stations.}{fig:history}
+The final method reduces summed absolute error by 18.8\% relative to
+persistence. A 5,000-replicate daily-block bootstrap gives a 95\% interval of
+[2.8\%, 30.1\%], with smaller daily error on 10 of 13 retained
+days. Resampling keeps each day's station and horizon observations together.
+The positive interval supports a gain on the observed subset; the short test limits seasonal generalization.
 
-\subsection{Calendar similarity and forecast behavior}
-The descriptive block comparisons use 18 November 2026 as the reference date,
-with matching hours in earlier calendar blocks and a development-data cutoff of
-25 November 2026. They are descriptive diagnostics
-and do not enter the model-selection criterion. Median paired-hour Spearman
-correlations are 0.029 for monthly-day blocks and 0.038 for monthly-week blocks.
-Only four, six and six valid station/block correlations are available for
-yearly day, week and month matching, respectively. These weak and sparse
-comparisons do not demonstrate stable calendar repetition.
-\resultfigure{monthly_similarity.png}{0.95}{Monthly matching-block similarity diagnostics. Near-zero median correlations do not support a strong historical-copy forecasting rule.}{fig:monthly}
-\resultfigure{yearly_similarity.png}{0.95}{Yearly matching-block similarity diagnostics. The small number of valid comparisons limits conclusions about annual repetition.}{fig:yearly}
+\subsection{Calendar ablation and the choice of W3M}\label{sec:history}
+The calendar ablation holds the ensemble and 60-predictor preparation fixed,
+then changes the historical selection. Table~\ref{tab:updated-ablation}
+reports all nine alternatives. Training counts refer to the first test cutoff,
+one-hour horizon, before synthetic augmentation.
+\reporttable{updated_ablation}
 
-\resultfigure{forecast_trace.png}{0.98}{Observed and predicted concentration traces produced by the project analysis. Individual episodes illustrate forecast behavior; aggregate comparisons remain conditional on the reported coverage.}{fig:trace}
+W3M provides the lowest ensemble validation MAE, 7.119~\unit{}, followed by
+W1Y at 7.276 and W3Y at 7.308. W1M gives 7.414~\unit{}.
+At the first cutoff, W3M supplies 7,288 eligible real training rows,
+compared with 2,487 for W1M and 63,393 for W3Y. The three-month
+window therefore combines more observed recent examples than W1M with a
+shorter age range than the annual windows. This balance is consistent with the
+EDA's strong short-term persistence and changing pollution regimes.
 
-\subsection{Category imbalance}
-\reporttable{class_support}
-Only four categories are present in the shared one- and two-hour tests, and five
-in the three-hour test. The very-bad category has zero, zero and one observation,
-while the hazardous category is absent at every horizon. The confusion matrices
-in Figure~\ref{fig:confusion} should therefore be interpreted with the support
-table. A high pooled accuracy can coexist with weak information about severe
-pollution. The decline in Macro-F1 across horizons reflects both forecast
-difficulty and a changing set of categories included in the average.
-\resultfigure{class_confusion.png}{0.95}{Project classification confusion matrices. Rare or absent categories prevent a complete assessment of severe-event classification.}{fig:confusion}
+The monthly- and yearly-matching calendars select observations by date proximity
+within earlier periods. Their reduced or interrupted support can omit recent
+regimes: the ensemble's validation MAE is 7.769 for M\_DAY and
+8.846 for Y\_DAY. Expanding to matched weeks or months adds support,
+as shown by their row counts and scores. M\_WEEK contains more training rows
+than W3M yet has higher validation MAE, indicating that historical composition
+and recency also matter. Sample count alone gives an incomplete explanation
+of performance.
 
-\subsection{Interpretation, limitations and future work}
-The results favor neither an unrestricted ``more history is always better'' rule
-nor a general claim that exact calendar matching is superior. Continuous windows
-and broader matched blocks can provide useful support, while exact annual-day
-samples are often too small for the models and station histories available here.
-The preferred setting also depends on the target: validation chooses a
-yearly-month tree model for concentration regression and a recent-window
-autoregressive model for category prediction.
+The evidence supports W3M as the final calendar under the validation criterion
+and as a competitive choice on the later test. Ensemble test MAE is
+7.488 with W1Y, 7.527 with W3Y and 7.562~\unit{} with W3M.
+Across all methods and calendars, W3Y/XGBoost achieves the smallest observed
+test MAE, 7.314~\unit{}. These split-specific rankings show that calendar
+preference varies with the evaluation period. The explanation for selecting W3M
+rests on its measured validation advantage, adequate recent support and useful
+test skill against persistence; confirmation across additional seasons would
+strengthen that choice.
 
-Several limits define the scope of these findings. First, the two forecast
-stations and short rolling test do not establish performance across all Hanoi
-locations, seasons or years. Second, requested lookback length is confounded
-with actual station coverage. Third, shared-key exclusions remove severe events,
-and actual-present Macro-F1 omits absent categories. Fourth, closely spaced
-origins and horizons are temporally dependent; 270 metric rows are not 270
-independent experiments. No confidence intervals, dependence-aware hypothesis
-tests or significance claims are supplied.
+This ablation estimates sensitivity to historical selection with a fixed final
+method; feature-group contributions require further controlled experiments.
 
-The protocol also lacks persistence and historical-copy baselines. It therefore
-cannot quantify improvement over these simple operational references. Pooled
-machine learning and station-specific time-series models use different spatial
-information, while the latter do not receive the weather covariates supplied to
-machine learning. Comparisons assess these complete configured methods rather
-than isolating model architecture alone. Weather vintages, provider reporting
-delays and sensor quality were not independently reconstructed. These issues
-limit claims about real-time deployment even when the time-index leakage checks
-pass.
+\subsection{Severe events and coverage sensitivity}
+\reporttable{updated_available}
+Table~\ref{tab:updated-available} applies the \textbf{same final model and
+stored predictions} to two evaluation sets. The common-case columns use the
+intersection defined in Table~\ref{tab:updated-coverage}. The remaining columns
+use every eligible case that W3M/Ensemble successfully predicts,
+including cases missing from another configuration's results. Here the final
+method covers every eligible test case: 111, 112 and 111 by horizon.
 
-Future work should extend rolling validation across multiple seasons, increase
-station coverage, add persistence and simple seasonal baselines, evaluate
-reconstructed issue-time data, and estimate uncertainty using time-block methods.
-Severe-event evaluation needs enough observed cases to support category-specific
-precision and recall. Feature ablations and experiments matching training sample
-size across calendars would help distinguish data quantity from calendar effects.
+For example, at three hours the common set has 95 cases with MAE
+9.065~\unit{}. The final method also predicts 16 cases outside that set,
+whose mean absolute error is 18.437~\unit{}. Including them yields 111
+cases and MAE 10.416~\unit{}:
+\begin{equation}
+ \mathrm{MAE}_{\mathrm{all}}
+ \simeq\frac{95\times9.065+16\times18.437}{111}
+ \simeq 10.416~\unit{}.
+\end{equation}
+The higher error therefore reflects the additional evaluated cases.
+Table~\ref{tab:updated-available} shows how coverage changes the reported score
+for an unchanged forecasting method.
 
+The final method's all-available MAEs are 5.587/9.290/10.416~\unit{}. Its 48
+forecasts outside the shared subset include 36 outcomes at or above
+80~\unit{}, so the intersection disproportionately removes high-pollution
+cases. Across all available forecasts, the 67 cases above this threshold
+have pooled MAE 18.578~\unit{}, versus 5.888~\unit{} below it.
+Figure~\ref{fig:updated-forecast} makes excluded comparison hours visible.
+
+\resultfigure{updated_forecasts.png}{0.98}{Final three-hour concentration forecasts. Hollow markers identify available observations outside the shared comparison subset.}{fig:updated-forecast}
+
+\reporttable{updated_support}
+Shared-test category support comprises four, four and five actual categories
+by horizon. The Very bad category has zero, zero and one case; Hazardous is
+absent. All-available Macro-F1 is 0.951/0.846/0.811 and uses five categories at every
+horizon. Changes in category composition and support help explain the difference
+between shared and all-available scores. Blank confusion-matrix rows indicate
+absent actual categories (Figure~\ref{fig:updated-confusion}).
+
+\resultfigure{updated_confusion.png}{0.98}{Row-normalized category confusion matrices for W3M/Ensemble. Codes follow Section 4; blank rows indicate zero actual support.}{fig:updated-confusion}
+
+At the instantaneous concentration threshold of 80~\unit{}, shared-test
+forecasts produce 20 hits, 11 misses and 4 false alarms.
+Detection probability is 0.645, false-alarm ratio 0.167 and critical success
+index 0.571. This concentration-event diagnostic complements the twelve-hour
+NowCast category assessment.
+
+\subsection{Scope of interpretation}
+The two-station, two-week test limits seasonal and spatial generalization.
+Within-day dependence is retained by the bootstrap, while longer temporal
+dependence adds uncertainty. ML combines weather, neighboring stations and
+concentration history; ARIMA/SARIMA use univariate histories. Their comparison
+therefore evaluates complete configured forecasting systems. Calendar changes
+also alter sample quantity, age and composition together.
+
+Further uncertainty concerns provider reporting delays, historical weather
+vintages and the physical realism of synthetic feature combinations.
+Validation is shared between XGBoost tuning and final selection. The test window
+was previously examined during project development, making these refreshed
+results a retrospective evaluation. Independent confirmation requires a future
+period, broader station coverage and adequate severe-event support.
 \section{Conclusion}
-\subsection{Take-home message}
-The main lesson is that model choice and historical data selection must be
-evaluated together: a long requested history or an exact matching date is not
-automatically useful when observations are sparse. Coverage and class support
-must accompany any reported prediction score.
+The final method combines a trailing-three-month calendar with equal-weight
+XGBoost and Random Forest forecasts. Its concentration path supplies the future
+NowCast-component categories, providing consistent numerical and categorical
+outputs. W3M/Ensemble achieves the lowest validation MAE, 7.119~\unit{},
+and shared-test MAEs of 5.038/8.584/9.065~\unit{} across one to three hours. Its mean
+test MAE is 7.562~\unit{}, with 18.8\% lower absolute error than
+persistence and a daily-block bootstrap interval of [2.8\%, 30.1\%].
 
-\subsection{Main findings and project lessons}
-This project provides a reproducible comparison of 18 calendar-based forecasting
-pipelines, five model families and three short-term horizons. Validation selects
-yearly-month XGBoost for regression and trailing-one-month ARIMA for
-classification, with mean shared-test scores of 8.505~\unit{} MAE and 0.753
-Macro-F1. Broader matched blocks generally improve on sparse yearly-day samples,
-but the near-equal one- and three-year XGBoost errors do not support a reliable
-advantage from requesting the longest history. Training support, evaluation
-coverage and category composition are central to interpreting these comparisons.
-
-
-The practical lessons are to enforce historical cutoffs when building features
-and labels, fit preprocessing only on eligible training data, use validation
-rather than test rankings for selection, and preserve missing-fit logs alongside
-performance tables. Reproducible code and complete tables make these choices auditable. Next steps are to extend coverage and add simple baselines.
+The calendar experiments show why useful history requires both recency and
+sufficient observed support. W3M gives the strongest validation balance in this
+study; the test rankings demonstrate variation across evaluation periods.
+The main results compare all methods under W3M, and the calendar ablation
+isolates historical selection for the final ensemble. Coverage and severity
+audits show where the aggregate scores apply and where larger errors remain.
+The principal lesson is to select the model and its historical sample together,
+then assess prediction quality alongside coverage and category support.
+Evaluation over additional seasons and newly observed periods is the next step
+toward an operational recommendation.
 
 \clearpage
 \begin{thebibliography}{99}
 \bibitem[Vietnam Environment Administration(2019)]{vnaqi2019} Vietnam Environment Administration, ``Technical guidance on calculation and publication of the Vietnam Air Quality Index,'' Decision 1459/QD-TCMT, 12 November 2019, Tables 1, 2 and 4. \url{https://cem.gov.vn/storage/news_file_attach/QD%201459%20TCMT%20ngay%2012.11.2019%20AQI.pdf}.
 \bibitem[VietnamPlus(2026a)]{vietnamplus2026} H. Vo and V. Vo, interview on expanding Hanoi's air-quality monitoring network (in Vietnamese), VietnamPlus, 10 December 2026. \url{https://www.vietnamplus.vn/ha-noi-day-manh-mo-rong-mang-luoi-quan-trac-kiem-soat-o-nhiem-khong-khi-post1153412.vnp}.
-\bibitem[VnExpress(2025)]{vnexpress2025} VnExpress International, ``Hanoi warns residents to limit outdoor activity as air quality plunges,'' 3 December 2025. \url{https://e.vnexpress.net/news/news/environment/hanoi-warns-residents-to-limit-outdoor-activity-as-air-quality-plunges-4989253.html}.
 \bibitem[Government News(2026)]{hanoiair2026} Vietnam Government Electronic Newspaper, report on Hanoi's HanoiAir forecasting pilot (in Vietnamese), 9 January 2026. \url{https://thanglong.chinhphu.vn/ha-noi-di-truoc-mot-buoc-trong-quan-ly-khong-khi-voi-he-thong-hanoiair-103260109162144035.htm}.
 \bibitem[Zeng et al.(2026)]{zeng2026} L. Zeng, R. Dong, M. Yuan, L. Jing and S. Jiao, ``Evaluating deep learning time series models for PM2.5 forecasting across diverse horizons,'' iScience, vol. 29, no. 2, article 114770, 2026. \url{https://doi.org/10.1016/j.isci.2026.114770}.
 \bibitem[VietnamPlus(2026b)]{vnepisode2026} T. Nguyen, report on the recurring Hanoi pollution episode (in Vietnamese), VietnamPlus, 2 December 2026. \url{https://www.vietnamplus.vn/o-nhiem-khong-khi-tai-dien-ha-noi-doi-mat-ap-luc-kiem-soat-nguon-phat-thai-post1151893.vnp}.
@@ -1273,7 +1170,7 @@ Research on a novel hybrid decomposition-ensemble learning paradigm based on VMD
 
 \bibitem[P\'erez-Carrasquilla et al.(2023)]{perezcarrasquilla2023}
 P\'erez-Carrasquilla, J. S., Montoya, P. A., S\'anchez, J. M., Hern\'andez, K. S. and Ram\'irez, M. (2023).
-Forecasting 24 h averaged PM2.5 concentration in the Aburr\'a Valley using tree-based machine learning models, global forecasts, and satellite information.
+Forecasting 24h averaged PM2.5 concentration in the Aburr\'a Valley using tree-based machine learning models, global forecasts, and satellite information.
 \textit{Advances in Statistical Climatology, Meteorology and Oceanography}, 9(2), 121 to 135. \url{https://doi.org/10.5194/ascmo-9-121-2023}
 
 \bibitem[Psomadakis et al.(2026)]{psomadakis2026}
@@ -1302,11 +1199,11 @@ the observation and supplies calendar features.
 \begin{longtable}{p{0.31\textwidth}p{0.16\textwidth}p{0.43\textwidth}}
 \caption{Fields in the supplied hourly station and weather snapshot.}\label{tab:data-dictionary}\\
 \toprule
-Field & Type & Description \\
+\textbf{Field} & \textbf{Type} & \textbf{Description} \\
 \midrule
 \endfirsthead
 \toprule
-Field & Type & Description \\
+\textbf{Field} & \textbf{Type} & \textbf{Description} \\
 \midrule
 \endhead
 \bottomrule
@@ -1350,19 +1247,19 @@ scaling or station encoding. The final notebook constructs 60 numerical
 inputs. Lagged values are computed within station on the hourly grid.
 \begin{longtable}{p{0.21\textwidth}p{0.68\textwidth}}
 \caption{Feature groups and transformations used by the two notebooks.}\label{tab:feature-reference}\\
-\toprule Group & Numerical features and construction \\
+\toprule \textbf{Group} & \textbf{Numerical features and construction} \\
 \midrule \endfirsthead
-\toprule Group & Numerical features and construction \\
+\toprule \textbf{Group} & \textbf{Numerical features and construction} \\
 \midrule \endhead
 \bottomrule \endfoot
-History (17) & Current \pmfine{}; lags at 1, 2, 3, 6, 12, 24 and 48 h; means and standard deviations of the preceding 6, 12 and 24 h; 3 h and 24 h changes; lagged exponentially weighted mean (span 12 h). \\
+History (17) & Current \pmfine{}; lags at 1, 2, 3, 6, 12, 24 and 48h; means and standard deviations of the preceding 6, 12 and 24h; 3h and 24h changes; lagged exponentially weighted mean (span 12h). \\
 Calendar (6) & Sine and cosine encodings of hour, weekday and day of year. \\
 Weather (10) & Temperature, humidity, pressure, precipitation, rain, cloud cover, wind speed, direction, gusts and boundary-layer height; see Appendix~\ref{app:data-dictionary}. \\
-Derived (5) & Eastward and northward wind components, wind-speed-boundary-layer ventilation proxy, 24 h rain sum and 12 h NowCast. \\
-Dynamics (5) & 1 h and 2 h changes, 1 h acceleration, and 4 h and 5 h lags. \\
-Coverage (5) & Lags of a series forward-filled for at most 3 h, at 1, 2, 3 and 6 h; count of observed hours in the previous 24 h including the current hour. \\
-Neighbours (4) & Other stations' current mean and maximum, mean 1 h change, and own concentration minus the other-station mean. \\
-Weather trends (8) & Dewpoint spread, stagnation indicator, inverse ventilation, 3 h changes in boundary-layer height, pressure and wind speed, 3 h precipitation sum, and hours since rain capped at 240. \\
+Derived (5) & Eastward and northward wind components, wind-speed-boundary-layer ventilation proxy, 24h rain sum and 12h NowCast. \\
+Dynamics (5) & 1h and 2h changes, 1h acceleration, and 4h and 5h lags. \\
+Coverage (5) & Lags of a series forward-filled for at most 3h, at 1, 2, 3 and 6h; count of observed hours in the previous 24h including the current hour. \\
+Neighbours (4) & Other stations' current mean and maximum, mean 1h change, and own concentration minus the other-station mean. \\
+Weather trends (8) & Dewpoint spread, stagnation indicator, inverse ventilation, 3h changes in boundary-layer height, pressure and wind speed, 3h precipitation sum, and hours since rain capped at 240. \\
 \end{longtable}
 
 For the history features, let $p_t$ be concentration at a station and
@@ -1387,7 +1284,7 @@ features shift a station series forward-filled for at most three hours; the
 original concentration is unchanged. \code{obs_24h} counts nonmissing
 concentrations in the current and previous 23 hours. For a station $s$,
 \code{neighbor_mean} and \code{neighbor_max} use other stations at $t$;
-\code{neighbor_change_1h} averages their individual 1 h differences, and
+\code{neighbor_change_1h} averages their individual 1h differences, and
 \code{own_minus_neighbor} subtracts their mean from $p_t$.
 
 The final weather features use $\gamma=\log(RH/100)+17.62T/(243.12+T)$,
@@ -1439,22 +1336,4 @@ of distinct natural groups or causal effects.
 \resultfigure{eda/a17_tsne.png}{0.98}{Exploratory t-SNE projection of daily profiles, coloured by concentration, month and regime.}{fig:eda-extra-tsne}
 \clearpage
 
-\section{Complete Regression Results}
-The primary score is MAE in \unit{}; lower is better. Prefix R denotes regression.
-All rows below use shared observations within each horizon. Values are rounded
-to three decimals; the CSV files retain numerical precision~\citep{project}.
-\reporttable{regression}
-
-\section{Complete Classification Results}
-The primary score is actual-present-category Macro-F1; higher is better. Prefix C
-denotes classification. Category support differs across horizons, as shown in
-Table~\ref{tab:support}.
-\reporttable{classification}
-
-\section{Validation Selections by Calendar}
-The following table preserves all 18 within-calendar selections. Validation
-scores average daily/horizon metrics; mean test scores average the three
-shared-test horizon scores. These means do not pool all observations into a
-single score, and regression and classification use different metrics.
-\reporttable{validation_winners}
 \end{document}

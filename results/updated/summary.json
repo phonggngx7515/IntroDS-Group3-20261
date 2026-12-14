@@ -1,0 +1,35 @@
+{
+  "primary_selection": {
+    "task": "reg",
+    "case": "W3M",
+    "model": "Ensemble",
+    "metric": "mae",
+    "validation_score": 7.119398215263093
+  },
+  "secondary_category_optimum": {
+    "task": "class",
+    "case": "W1Y",
+    "model": "RF",
+    "metric": "macro_f1",
+    "validation_score": 0.88507360952372
+  },
+  "xgb": {
+    "candidate": 5,
+    "setting": [
+      400,
+      6,
+      0.02
+    ]
+  },
+  "uncertainty": {
+    "paired_days": 13,
+    "bootstrap_replicates": 5000,
+    "skill": 0.18779597680665872,
+    "skill_ci_low": 0.027927902166156857,
+    "skill_ci_high": 0.3012835934773913,
+    "days_better": 10
+  },
+  "failures": 10,
+  "prediction_rows": 71796,
+  "common_rows": 64260
+}

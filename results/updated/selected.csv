@@ -1,0 +1,3 @@
+task,case,model,metric,validation_score
+reg,W3M,Ensemble,mae,7.119398215263093
+class,W1Y,RF,macro_f1,0.88507360952372

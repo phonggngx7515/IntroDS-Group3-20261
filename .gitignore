@@ -14,3 +14,13 @@ dist/
 cache/PROGRESS_*.csv
 outputs/
 *.zip
+reports/*.aux
+reports/*.log
+reports/*.out
+reports/*.toc
+reports/*.fls
+reports/*.fdb_latexmk
+reports/*.synctex.gz
+results/updated/jobs/
+results/updated/cache/
+results/updated/results/

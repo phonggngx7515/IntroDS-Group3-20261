@@ -1,0 +1,29 @@
+{
+  "sections_1_4_unchanged": false,
+  "sections_1_4_sha256": "0f4453f0cef4caf677122a060cd5225009609411377bf249ed6f8a4515528963",
+  "forecast_configurations": 54,
+  "test_metric_rows": 324,
+  "prediction_rows": 71796,
+  "fresh_ts_fit_records": 1008,
+  "unavailable_fit_records": 10,
+  "unit_tests_passed": 7,
+  "executed_notebook_cells": 5,
+  "report_sha256": "c17c9e198330f45eaf42b87c5feecfb199c41b72b7017537937221f96bfbfd6e",
+  "pdf_sha256": "7982b18a18a220339a91087ad4eb888049e60945adbf8e0fd61897a7be741fb8",
+  "latex_archive_files": 36,
+  "report_pages": 46,
+  "comments_addressed": 6,
+  "main_comparison_models": 7,
+  "calendar_ablation_rows": 9,
+  "final_method_diagram": "fig:final-method",
+  "clarified_tables": [
+    5,
+    6,
+    9
+  ],
+  "sections_1_4_content_preserved": true,
+  "sections_1_4_changes": "Table typography and compact hour-unit formatting only.",
+  "table_layout_verified": true,
+  "compact_hour_labels": true,
+  "table_values_unchanged": true
+}

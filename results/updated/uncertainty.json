@@ -1,0 +1,8 @@
+{
+  "paired_days": 13,
+  "bootstrap_replicates": 5000,
+  "skill": 0.18779597680665872,
+  "skill_ci_low": 0.027927902166156857,
+  "skill_ci_high": 0.3012835934773913,
+  "days_better": 10
+}
