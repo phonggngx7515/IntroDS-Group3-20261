@@ -2,10 +2,10 @@
 \begin{table}[htbp]
 \centering
 \small
-\caption{Test MAE and Macro-F1 for the three-month training window.}\label{tab:updated-final}
+\caption{Test MAE and observed-class Macro-F1 by forecast horizon (original results). Bold marks the best value in each column.}\label{tab:updated-final}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
- & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{3}{c}{\textbf{Macro-F1 (unitless)}} \\
+ & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{3}{c}{\textbf{Macro-F1}} \\
 \cmidrule(lr){2-5}\cmidrule(l){6-8}
 \textbf{Method} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} & \textbf{1h} & \textbf{2h} & \textbf{3h} \\
 \midrule
@@ -15,7 +15,7 @@ RF & 5.689 & 9.572 & 10.657 & 8.639 & 0.938 & 0.845 & 0.774 \\
 XGBoost & 5.612 & 9.270 & 10.353 & 8.412 & 0.951 & 0.852 & 0.811 \\
 KNN & 7.203 & 11.705 & 13.610 & 10.839 & 0.912 & 0.803 & 0.728 \\
 \midrule
-HAZE & \textbf{5.598} & \textbf{9.051} & \textbf{10.302} & \textbf{8.317} & \textbf{0.958} & 0.854 & \textbf{0.818} \\
+HAZE (workbook) & \textbf{5.598} & \textbf{9.051} & \textbf{10.302} & \textbf{8.317} & \textbf{0.958} & 0.854 & \textbf{0.818} \\
 \bottomrule
 \end{tabular*}
 \end{table}

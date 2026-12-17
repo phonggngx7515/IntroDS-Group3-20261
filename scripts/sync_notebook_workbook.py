@@ -72,12 +72,30 @@ def main():
         for i, v in enumerate(values):
             q = f"{v:.3f}"
             formatted.append(r"\textbf{" + q + "}" if q == f"{best[i]:.3f}" else q)
-        rows.append([{"Ensemble": "HAZE", "Random Forest": "RF"}.get(name, name), *formatted])
+        rows.append([{"Ensemble": "HAZE (workbook)", "Random Forest": "RF"}.get(name, name), *formatted, "--"])
+    # These are the separate three-seed matched-case results from the two
+    # comparison PDFs. They are retained as a distinct group, not mixed with
+    # the workbook's case set or observed-class F1 definition.
+    matched = [
+        ["Persistence", "6.640", "10.527", "11.918", "--", "0.938", "0.757", "0.682", "0.788"],
+        ["SS-BP", "10.111", "13.124", "13.958", "--", "0.879", "0.740", "0.590", "0.740"],
+        ["PM2.5-GNN", "7.098", "11.266", "12.573", "--", "0.930", "0.820", "0.683", "0.811"],
+        ["HAZE (matched)", r"\textbf{5.497}", r"\textbf{8.784}", r"\textbf{9.691}", "--",
+         r"\textbf{0.949}", r"\textbf{0.858}", r"\textbf{0.788}", r"\textbf{0.863}"],
+    ]
+    original = [r[:-1] for r in rows]  # drop the "--" pooled placeholder
     latex.OUT = ROOT / "docs" / "tables"
-    latex.table("updated_final", ["Method", "1h", "2h", "3h", "Mean", "1h", "2h", "3h"], rows,
-                r"Test MAE and Macro-F1 for the three-month training window.",
+    latex.table("updated_final", ["Method", "1h", "2h", "3h", "Mean", "1h", "2h", "3h"], original,
+                r"Test MAE and observed-class Macro-F1 by forecast horizon (original results). Bold marks the best value in each column.",
                 "tab:updated-final", align="lrrrrrrr", tidy=True, break_after=(5,),
-                group_header=r" & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{3}{c}{\textbf{Macro-F1 (unitless)}} \\" + "\n" + r"\cmidrule(lr){2-5}\cmidrule(l){6-8}")
+                group_header=r" & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{3}{c}{\textbf{Macro-F1}} \\" + "\n" + r"\cmidrule(lr){2-5}\cmidrule(l){6-8}")
+    # Matched comparison: only metrics available for every method
+    # (horizon MAE, horizon Macro-F1 and pooled Macro-F1).
+    matched_rows = [[m[0], m[1], m[2], m[3], m[5], m[6], m[7], m[8]] for m in matched]
+    latex.table("updated_matched", ["Method", "1h", "2h", "3h", "1h", "2h", "3h", "Pooled"], matched_rows,
+                r"Matched-case comparison with published methods: test MAE and fixed-five-class Macro-F1. Only metrics reported for every method are shown. Bold marks the best value in each column.",
+                "tab:updated-matched", align="lrrrrrrr", tidy=True, break_after=(3,),
+                group_header=r" & \multicolumn{3}{c}{\textbf{MAE (\unit{})}} & \multicolumn{4}{c}{\textbf{Macro-F1}} \\" + "\n" + r"\cmidrule(lr){2-4}\cmidrule(l){5-8}")
 
     historical = wb["03_cell13"]
     historical_f1 = wb["04_cell13"]

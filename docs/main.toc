@@ -2,11 +2,11 @@
 \contentsline {section}{List of Tables}{vii}{section*.3}%
 \contentsline {section}{List of Abbreviations}{viii}{section*.4}%
 \contentsline {section}{\numberline {1}Introduction}{1}{section.5}%
-\contentsline {section}{\numberline {2}Related Work}{3}{section.6}%
-\contentsline {subsection}{\numberline {2.1}Spatial models need dense networks}{3}{subsection.7}%
+\contentsline {section}{\numberline {2}Related Work}{2}{section.6}%
+\contentsline {subsection}{\numberline {2.1}Spatial models need dense networks}{2}{subsection.7}%
 \contentsline {subsection}{\numberline {2.2}Skill must be measured against persistence}{3}{subsection.8}%
-\contentsline {subsection}{\numberline {2.3}Averages hide the hours that matter}{4}{subsection.9}%
-\contentsline {subsection}{\numberline {2.4}Which past to learn from}{4}{subsection.10}%
+\contentsline {subsection}{\numberline {2.3}Averages hide the hours that matter}{3}{subsection.9}%
+\contentsline {subsection}{\numberline {2.4}Which past to learn from}{3}{subsection.10}%
 \contentsline {subsection}{\numberline {2.5}Evidence from Vietnam}{4}{subsection.11}%
 \contentsline {subsection}{\numberline {2.6}The gap this study addresses}{5}{subsection.13}%
 \contentsline {section}{\numberline {3}Data Preparation}{5}{section.14}%
@@ -32,14 +32,15 @@
 \contentsline {subsection}{\numberline {6.1}Evaluation stations and period}{23}{subsection.69}%
 \contentsline {subsection}{\numberline {6.2}Baselines}{24}{subsection.72}%
 \contentsline {subsection}{\numberline {6.3}Metrics}{25}{subsection.73}%
-\contentsline {subsection}{\numberline {6.4}Results}{26}{subsection.77}%
-\contentsline {subsection}{\numberline {6.5}System performance}{29}{subsection.83}%
-\contentsline {section}{\numberline {7}Ablation Studies}{29}{section.85}%
-\contentsline {subsection}{\numberline {7.1}Historical training calendar ablation}{29}{subsection.86}%
-\contentsline {subsection}{\numberline {7.2}Cost of the training calendar}{32}{subsection.89}%
-\contentsline {subsection}{\numberline {7.3}Daily refitting and sensor outages}{33}{subsection.91}%
-\contentsline {section}{\numberline {8}Conclusion}{33}{section.93}%
-\contentsline {section}{\numberline {A}Input Data Dictionary}{39}{appendix.95}%
-\contentsline {section}{\numberline {B}NowCast Category Calculation}{40}{appendix.96}%
-\contentsline {section}{\numberline {C}Engineered Feature Reference}{40}{appendix.98}%
-\contentsline {section}{\numberline {D}Additional Exploratory Figures}{43}{appendix.99}%
+\contentsline {subsection}{\numberline {6.4}Results}{27}{subsection.78}%
+\contentsline {subsection}{\numberline {6.5}System performance}{31}{subsection.86}%
+\contentsline {section}{\numberline {7}Ablation Studies}{33}{section.89}%
+\contentsline {subsection}{\numberline {7.1}Historical training calendar ablation}{33}{subsection.90}%
+\contentsline {subsection}{\numberline {7.2}Sample selection and model components}{36}{subsection.93}%
+\contentsline {subsection}{\numberline {7.3}Cost of the training calendar}{37}{subsection.95}%
+\contentsline {subsection}{\numberline {7.4}Daily refitting and sensor outages}{38}{subsection.97}%
+\contentsline {section}{\numberline {8}Conclusion}{38}{section.99}%
+\contentsline {section}{\numberline {A}Input Data Dictionary}{44}{appendix.101}%
+\contentsline {section}{\numberline {B}NowCast Category Calculation}{45}{appendix.102}%
+\contentsline {section}{\numberline {C}Engineered Feature Reference}{45}{appendix.104}%
+\contentsline {section}{\numberline {D}Additional Exploratory Figures}{48}{appendix.105}%

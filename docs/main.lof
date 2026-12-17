@@ -11,16 +11,17 @@
 \contentsline {figure}{\numberline {11}{\ignorespaces Illustration of past-only and centred trend construction and their apparent forecast errors in a development experiment.}}{11}{figure.caption.29}%
 \contentsline {figure}{\numberline {12}{\ignorespaces Data preprocessing pipeline. Augmentation and transformations are fitted or applied to the selected training data.}}{12}{figure.caption.32}%
 \contentsline {figure}{\numberline {13}{\ignorespaces The selected forecasting framework. The top row is repeated at each daily cutoff. Solid arrows show observation and forecast flow; dashed arrows transfer fitted transformations and models to inference.}}{18}{figure.caption.51}%
-\contentsline {figure}{\numberline {14}{\ignorespaces MAE and Macro-F1 by forecast horizon.}}{27}{figure.caption.79}%
-\contentsline {figure}{\numberline {15}{\ignorespaces Three-hour forecasts and observations at the two stations.}}{28}{figure.caption.81}%
-\contentsline {figure}{\numberline {16}{\ignorespaces Category confusion matrices by forecast horizon.}}{28}{figure.caption.82}%
-\contentsline {figure}{\numberline {17}{\ignorespaces Extreme readings at one station compared with contemporaneous readings at other stations.}}{43}{figure.caption.100}%
-\contentsline {figure}{\numberline {18}{\ignorespaces Calendar view of daily mean PM\textsubscript {2.5}{} in the development period.}}{43}{figure.caption.101}%
-\contentsline {figure}{\numberline {19}{\ignorespaces Development-period pollution by wind direction and season.}}{44}{figure.caption.102}%
-\contentsline {figure}{\numberline {20}{\ignorespaces Binned PM\textsubscript {2.5}{} distributions across selected weather variables.}}{44}{figure.caption.103}%
-\contentsline {figure}{\numberline {21}{\ignorespaces Comparisons of November distributions and monthly medians across years.}}{44}{figure.caption.104}%
-\contentsline {figure}{\numberline {22}{\ignorespaces Development-period category mix by month and one-hour category transitions.}}{45}{figure.caption.105}%
-\contentsline {figure}{\numberline {23}{\ignorespaces Pollution and weather around exploratory pollution-episode onsets.}}{45}{figure.caption.106}%
-\contentsline {figure}{\numberline {24}{\ignorespaces Lagged concentration relationships and the joint distribution of wind, boundary-layer height and PM\textsubscript {2.5}{}.}}{45}{figure.caption.107}%
-\contentsline {figure}{\numberline {25}{\ignorespaces Illustrative reconstruction of artificially masked gaps using past-only and future-informed methods.}}{46}{figure.caption.108}%
-\contentsline {figure}{\numberline {26}{\ignorespaces Development-period hourly profiles by station and season.}}{46}{figure.caption.109}%
+\contentsline {figure}{\numberline {14}{\ignorespaces MAE and Macro-F1 by forecast horizon.}}{28}{figure.caption.80}%
+\contentsline {figure}{\numberline {15}{\ignorespaces Three-hour category confusion matrices on matched cases.}}{30}{figure.caption.81}%
+\contentsline {figure}{\numberline {16}{\ignorespaces Three-hour forecasts and observations at the two stations.}}{31}{figure.caption.84}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Category confusion matrices by forecast horizon.}}{31}{figure.caption.85}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Extreme readings at one station compared with contemporaneous readings at other stations.}}{48}{figure.caption.106}%
+\contentsline {figure}{\numberline {19}{\ignorespaces Calendar view of daily mean PM\textsubscript {2.5}{} in the development period.}}{48}{figure.caption.107}%
+\contentsline {figure}{\numberline {20}{\ignorespaces Development-period pollution by wind direction and season.}}{49}{figure.caption.108}%
+\contentsline {figure}{\numberline {21}{\ignorespaces Binned PM\textsubscript {2.5}{} distributions across selected weather variables.}}{49}{figure.caption.109}%
+\contentsline {figure}{\numberline {22}{\ignorespaces Comparisons of November distributions and monthly medians across years.}}{49}{figure.caption.110}%
+\contentsline {figure}{\numberline {23}{\ignorespaces Development-period category mix by month and one-hour category transitions.}}{50}{figure.caption.111}%
+\contentsline {figure}{\numberline {24}{\ignorespaces Pollution and weather around exploratory pollution-episode onsets.}}{50}{figure.caption.112}%
+\contentsline {figure}{\numberline {25}{\ignorespaces Lagged concentration relationships and the joint distribution of wind, boundary-layer height and PM\textsubscript {2.5}{}.}}{50}{figure.caption.113}%
+\contentsline {figure}{\numberline {26}{\ignorespaces Illustrative reconstruction of artificially masked gaps using past-only and future-informed methods.}}{51}{figure.caption.114}%
+\contentsline {figure}{\numberline {27}{\ignorespaces Development-period hourly profiles by station and season.}}{51}{figure.caption.115}%

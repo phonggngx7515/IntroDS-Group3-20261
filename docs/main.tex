@@ -82,6 +82,10 @@
     at ([yshift=196mm]current page.south) {};
   \node[text=VinBlue,font=\fontsize{23}{28}\selectfont\bfseries]
     at ([yshift=196mm]current page.south) {PROJECT REPORT};
+  \node[anchor=north west,fill=white,minimum width=103bp,minimum height=13bp,inner sep=0pt]
+    at ([xshift=123bp,yshift=-721.5bp]current page.north west) {};
+  \node[anchor=north west,inner sep=0pt,font=\fontsize{12}{14}\selectfont\bfseries]
+    at ([xshift=124.2bp,yshift=-721.5bp]current page.north west) {Tran Phong Quan};
 \end{tikzpicture}}]{assets/charter_cover.pdf}
 \clearpage
 \pagenumbering{roman}
@@ -124,6 +128,8 @@ ARIMA & Autoregressive Integrated Moving Average \\
 BLH & Boundary-Layer Height \\
 CSV & Comma-Separated Values \\
 EDA & Exploratory Data Analysis \\
+GNN & Graph Neural Network \\
+GRU & Gated Recurrent Unit \\
 KNN & K-Nearest Neighbors \\
 LSTM & Long Short-Term Memory \\
 MAE & Mean Absolute Error \\
@@ -133,6 +139,7 @@ RF & Random Forest \\
 RH & Relative Humidity \\
 RMSE & Root Mean Square Error \\
 SARIMA & Seasonal Autoregressive Integrated Moving Average \\
+SS-BP & Sample Selection and Back-Propagation Neural Network \\
 t-SNE & t-Distributed Stochastic Neighbor Embedding \\
 VN\_AQI & Vietnam Air Quality Index \\
 W3M & Trailing Three-Month Training Calendar \\
@@ -142,84 +149,53 @@ XGBoost & Extreme Gradient Boosting \\
 \pagenumbering{arabic}
 
 \section{Introduction}
-Ambient air pollution is among the largest environmental threats to human
-health, accounting for an estimated 4.2 million premature deaths worldwide in
-2019, 89\% of them in low- and middle-income countries~\citep{whoambient}. Fine
-particulate matter (\pmfine{}) is of particular concern because it penetrates
-deep into the lungs, enters the bloodstream and is associated with
-cardiovascular disease, respiratory disease and lung
-cancer~\citep{whoambient}.
+Ambient air pollution is a major threat to health, and fine particulate matter
+(\pmfine{}) is associated with cardiovascular and respiratory disease and lung
+cancer~\citep{whoambient}. Hanoi's annual mean \pmfine{} concentration reached
+48.5~\unit{} in 2025~\citep{vietnamplus2026}, nearly ten times the World Health
+Organization guideline of 5~\unit{}~\citep{whoguidelines}. Severe winter
+episodes add acute risks to this persistent exposure~\citep{vnepisode2026}.
+Based on 2017 data, chronic exposure above 25~\unit{} was estimated to cause
+2,696 deaths annually in Hanoi, while \pmfine{} exposure shortened life
+expectancy by approximately 1.8 years~\citep{nhung2022}. Children, older
+people and those with existing heart or lung conditions are particularly
+susceptible~\citep{whoambient}.
 
-Hanoi bears this burden at a high and persistent level. The city's annual mean
-\pmfine{} concentration reached 48.5~\unit{} in
-2025~\citep{vietnamplus2026}, nearly ten times the guideline value of
-5~\unit{} recommended by the World Health Organization~\citep{whoguidelines}.
-Chronic exposure above 25~\unit{} has been estimated to cause 2,696 deaths a year
-in the city, and exposure to \pmfine{} to shorten residents' life expectancy by
-approximately 1.8 years, based on 2017 data~\citep{nhung2022}. Superimposed on
-this background are acute winter episodes. In early December 2026, the Vietnam
-Air Quality Index (VN\_AQI) reached the ``very bad'' range in parts of the
-city~\citep{vnepisode2026}, respiratory visits and admissions rose at a major
-referral hospital~\citep{vtv2026}, and the pollution season was expected to
-persist until about March 2027~\citep{baotintuc2026}.
+Pollution also varies rapidly between locations. At 07:00 on 1 December 2026,
+the two stations examined here recorded 100 and 188~\unit{}; two hours later
+the readings were 110 and 208~\unit{}. A city-wide or daily average conceals
+these differences, yet decisions about outdoor activities must often be made
+hours ahead. Station-level forecasts can give residents time to adjust their
+activities and complement longer-term emission controls~\citep{epaalerts,wbhanoi}.
+For example, a school can use a two-hour forecast to decide whether to move an
+outdoor lesson indoors, while outdoor workers can adjust their schedules. In a
+survey across six US states, 31\% of respondents with a history of asthma and
+16\% without one reported changing outdoor activities in response to air-quality
+alerts~\citep{epaalerts}. Forecasts can thus make a warning useful before exposure
+occurs, although emissions reduction remains the longer-term response.
 
-The harm falls unevenly. Children, older people and individuals with
-pre-existing heart or lung disease are the most
-susceptible~\citep{whoambient}, while pupils, outdoor workers and caregivers
-often follow fixed daily schedules that leave little room to avoid a sudden
-deterioration. Exposure is also local and fast-changing. At 07:00 on
-1 December 2026, the two monitoring stations examined in this study recorded
-\pmfine{} concentrations of 100 and 188~\unit{}; two hours later the values were
-110 and 208~\unit{}. A school deciding at 07:00 whether to hold
-an outdoor lesson at 09:00 therefore faces a risk that differs almost twofold
-between locations and is still evolving. A city-wide or daily average conceals
-both features. The resulting problem is one of timing and place:
-\emph{protective decisions must be made hours in advance for a specific
-location, whereas the available information largely describes the present or an
-entire day.}
+Existing forecasting approaches address this need only in part. Hanoi studies
+have examined other pollutants~\citep{hahanoi2020} or used daily
+aggregation~\citep{pham2023}, which obscures within-day variation. Spatial
+models can incorporate meteorology and pollutant transport~\citep{zheng2015,pak2020},
+but often depend on dense monitoring networks or more extensive data pipelines.
+Hanoi's limited station coverage makes it valuable to investigate approaches
+that use the available hourly observations~\citep{vietnamplus2026}.
+Satellite-based mapping extends coverage to unmonitored areas, and a gridded
+multi-day system is being piloted in Hanoi~\citep{nhung2022,hanoiair2026,geoi2025}.
+Such approaches address wider spatial scales; this study focuses on the
+near-term forecasts available at monitoring locations.
 
-Reliable station-level forecasts at lead times of one to three hours would shift
-the response from reaction to prevention. Outdoor activities could be moved
-indoors before exposure begins, errands and outdoor shifts could be
-rescheduled, protective masks could be prepared in advance, and unnecessary
-cancellations could be avoided when conditions are expected to remain
-acceptable. Evidence that such information changes behaviour comes from a 2005
-survey in six US states, in which 31\% of respondents with a history of asthma
-and 16\% of those without reported changing outdoor activity in response to
-air-quality alerts~\citep{epaalerts}. For public authorities, short-range
-forecasts also complement long-term emission control, which remains the
-fundamental remedy but requires sustained, cross-regional
-action~\citep{wbhanoi}.
-
-Existing forecasting approaches address this need only in part. Semi-empirical
-index models provide inexpensive short-range estimates from a single reference
-station, but their application in Hanoi has targeted PM\textsubscript{10}, CO,
-NO\textsubscript{2} and O\textsubscript{3} rather than
-\pmfine{}~\citep{hahanoi2020}. Recurrent neural networks trained on daily Hanoi
-records achieve high accuracy one day ahead, with a marked decline by the fifth
-day~\citep{pham2023}; daily aggregation, however, removes the within-day
-variation on which short-notice decisions depend. Spatiotemporal models that
-integrate neighboring stations and meteorology can capture pollutant transport
-and deliver forecasts over large regions~\citep{zheng2015,pak2020}, yet they
-presuppose a dense monitoring network, whereas coverage in Hanoi remains
-limited~\citep{vietnamplus2026}. Satellite-based mapping extends spatial
-coverage to unmonitored areas~\citep{nhung2022}, and a gridded multi-day
-forecasting system is being piloted in Hanoi~\citep{hanoiair2026,geoi2025};
-both rest on considerably heavier data and processing chains. Low-cost mobile
-sensors offer fine spatial detail but require new field deployment and have so
-far been demonstrated for mapping sampled periods~\citep{li2025}.
-
-A further issue, common to these approaches, is the choice of training data. The
-length and seasonal completeness of the training period materially affect daily
-\pmfine{} prediction~\citep{zeng2026}. The issue is acute for Hanoi's hourly
-records, which are short and interrupted: no station in the data used here has
-three complete years. A long history spans more seasons but includes conditions
-unlike the present, whereas a calendar-matched sample preserves seasonal
-similarity at the cost of sample size. At the first test date, a three-year
-window provides approximately 8,900 to 11,800 observed hours per forecast
-station, compared with only 24 when the same calendar day in earlier years is
-selected. Evidence on how to resolve this trade-off for short-range forecasting
-in Hanoi remains limited.
+The length and seasonal completeness of the training period affect
+\pmfine{} prediction~\citep{zeng2026}. This choice is especially relevant for
+Hanoi's interrupted hourly records: a long history covers more conditions, while
+calendar-matched sampling preserves seasonal similarity at the cost of fewer
+examples. How to balance recency, seasonality and sample size for short-range
+forecasting in Hanoi remains an open question.
+At the first test date, for example, the three-year window provides approximately
+8,900 to 11,800 observed hours per forecast station, compared with 24 when only
+the corresponding calendar day in earlier years is selected. These choices
+therefore affect both the amount and the type of evidence available for training.
 
 This study asks how the selection of training history affects one- to
 three-hour \pmfine{} forecasts. We use public hourly observations from six Hanoi
@@ -272,9 +248,11 @@ networks whose links follow the wind~\citep{wang2020}. These designs have been a
 root mean square error (RMSE) by only about 3 to 5\% relative to a plain
 recurrent network, while the error of both varied between about 20 and
 50~\unit{} across its three train--test splits~\citep{wang2020}. The difference between the three periods was far larger than the difference
-between the two architectures. With only six
-stations, this study therefore summarizes neighbouring readings as features
-rather than learning a graph.
+between the two architectures. The graph's transport signals also depend on
+available station observations and meteorology, raising the question of how well
+they transfer to a sparse, interrupted network. We therefore compare a
+six-station adaptation of PM2.5-GNN with HAZE, which represents neighbouring
+readings as engineered features.
 
 \subsection{Skill must be measured against persistence}
 With a single station's history, small errors are attainable at short lead times,
@@ -287,8 +265,8 @@ persistence, which repeats the latest reading. In Beijing, XGBoost lowered
 one-hour RMSE by only 3\% relative to persistence, an interval that includes
 zero, and by 12\% at six hours~\citep{wang2026beijing}. In a daily Greek
 benchmark, a seasonal autoregressive model fell behind persistence at several
-stations~\citep{psomadakis2026}. Every result here is accordingly reported
-against persistence on identical cases.
+stations~\citep{psomadakis2026}. We therefore include persistence on identical
+cases in the published-method benchmark.
 
 \subsection{Averages hide the hours that matter}
 Protective decisions depend on the unusual hours, which averages dilute. In
@@ -300,8 +278,8 @@ case in which a learned correction reduced high-concentration category accuracy
 from 38.3\% to 26.2\%, until synoptic information and a weighted loss were
 added~\citep{xi2026}. Tree ensembles are also known to struggle outside the domain of their training
 data~\citep{perezcarrasquilla2023}. This study therefore
-predicts the concentration \emph{change} from the current reading, and reports
-category scores, threshold events and errors during sharp changes alongside MAE.
+predicts the concentration \emph{change} from the current reading and reports
+category scores alongside MAE.
 
 \subsection{Which past to learn from}
 Training data must respect the information available at issue time. Replacing
@@ -314,6 +292,25 @@ prediction~\citep{zeng2026}. Pollution levels also drift between years: around
 Taipei, the annual mean fell from 20.9 to 14.9~\unit{} between 2014 and
 2018~\citep{hossen2025}. Recency and seasonal coverage therefore pull in
 different directions.
+
+\citet{liu2015ssbp} take a complementary approach: their sample-selection rule
+combines meteorological similarity and consistency of factor trends before
+training a back-propagation neural network. Selecting analogous conditions is
+relevant when historical observations come from different regimes, but the
+original study evaluates daily SO$_2$, NO$_2$ and PM$_{10}$ in Guangzhou rather
+than hourly \pmfine{} in Hanoi. Its relevance to short lead times and interrupted
+station records must therefore be tested through adaptation. In contrast,
+PM2.5-GNN~\citep{wang2020} models transport between locations and temporal
+dependencies through a domain knowledge-enhanced graph. The two approaches
+represent different uses of domain knowledge: SS-BP applies predefined
+meteorological similarity and trend rules to select training examples, whereas
+PM2.5-GNN incorporates physical transport mechanisms into its graph model.
+These choices embed useful information about air pollution, but their transfer
+to a different setting depends on whether the prescribed rules, meteorological
+inputs and observed neighbours remain informative. Their performance under
+Hanoi's sparse, interrupted monitoring and changing conditions therefore merits
+direct evaluation. They provide distinct tests of historical sample selection
+and learned spatial structure alongside HAZE's recent-window ensemble.
 
 \subsection{Evidence from Vietnam}
 In Hanoi, a semi-empirical index model driven by broadcast weather forecasts
@@ -351,10 +348,11 @@ This study & Hanoi, six stations & Hourly, 1--3 h & Nine selection rules, refitt
 \subsection{The gap this study addresses}
 The missing piece is a controlled answer to one practical question:
 \emph{for hourly forecasts from a short, interrupted record, which historical
-sample should a daily-refitted model learn from?} We answer it for Hanoi by
-holding the predictors, learners and evaluation cases fixed while varying nine
-history-selection rules, and by comparing the selected system with five learned
-references and persistence.
+sample should a daily-refitted model learn from?} We investigate nine
+history-selection rules and compare the resulting system with conventional
+learners, persistence and adaptations of SS-BP and PM2.5-GNN. The published-method
+comparison uses matched forecast cases while retaining each method's own inputs
+and update procedure.
 
 \section{Data Preparation}\label{sec:data}
 \subsection{Data Overview}
@@ -1182,8 +1180,8 @@ evaluation stations.}\label{tab:shift}
 \end{table}
 
 \subsection{Baselines}
-We compare the selected ensemble with five reference forecasting methods and a
-persistence baseline. The comparisons answer different questions: whether the
+We compare the selected ensemble with conventional and published-method
+reference forecasters and a persistence baseline. The comparisons ask whether the
 ensemble improves on either component alone, whether a distance-based method is
 competitive with trees, whether univariate time-series methods can exploit the
 history without weather or neighbouring-station predictors, and whether any
@@ -1205,6 +1203,14 @@ moving-average models to each forecast station's own selected concentration
 history. The seasonal variant adds a 24-hour seasonal term, testing whether
 explicit daily recurrence improves a classical time-series reference. Neither
 uses the weather, station-neighbour or calendar predictor vector used by ML.
+\item \textbf{SS-BP:} adapt the sample-selection/back-propagation method of
+\citet{liu2015ssbp} to hourly \pmfine{}. Weighted meteorological similarity and
+trend screening select historical examples for a neural network. This tests
+condition-matched sampling against HAZE's recent continuous window.
+\item \textbf{PM2.5-GNN:} adapt the graph-based method of \citet{wang2020} to
+six station nodes with missing observations masked. Its edge, transport and GRU
+decoder components test learned spatial propagation against HAZE's
+neighbouring-station features.
 \end{itemize}
 Except for persistence, each reference's concentration path is converted to
 categories using the same NowCast mapping as the selected ensemble. This lets us
@@ -1234,6 +1240,20 @@ scores in the workbook \texttt{ket\_qua\_notebook.xlsx}, sheet
 models, so their diagnostics are identified by source and are not used to infer
 additional HAZE accuracy in this comparison.
 
+\textbf{Published-method evaluation.} SS-BP and PM2.5-GNN are adaptations, not
+unchanged replications: each retains its own predictors, targets, historical
+selection and update procedure, and future weather is represented by the current
+weather in both training and inference. Their comparison uses the same two
+stations, dates, issue times and forecast horizons, with a separate three-seed
+run (42, 1729 and 2026). Evaluation uses the intersection of cases forecast by
+all compared methods and all three seeds: 108, 109 and 108 cases at one, two and
+three hours, respectively. The periods had already been examined during
+development, so this is a matched development benchmark rather than a new
+prospective test. The separate benchmark's HAZE predictions are measured afresh;
+its scores should be compared within that benchmark. Detailed benchmark results
+are documented in \texttt{HAZE\_Comparison\_Report.pdf} and
+\texttt{HAZE\_Classification\_5\_Classes.pdf}.
+
 \subsection{Metrics}
 A case $i$ is a forecast for one station, issue time and horizon; for example, a
 forecast issued at 07:00 with a two-hour horizon is scored at 09:00. Let $y_i$ and
@@ -1247,7 +1267,11 @@ metric used to select the final concentration model and calendar:
 \begin{equation}
  \mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\widehat y_i|.
 \end{equation}
-
+For the matched benchmark, root mean squared error (RMSE) gives greater weight
+to larger concentration errors and uses the same units:
+\begin{equation}
+ \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\widehat y_i)^2}.
+\end{equation}
 
 The mean over horizons is the unweighted average of the three horizon-specific
 scores, rather than a pooled score across all individual cases.
@@ -1267,6 +1291,13 @@ not averaged in this primary Macro-F1, even if it is predicted. This makes the
 set of averaged categories depend on the evaluation subset; category support is
 therefore reported alongside scores.
 
+For the published-method comparison, the category report instead uses a fixed
+five-class Macro-F1, averaging over Good, Moderate, Poor, Bad and Very bad at
+every horizon; an undefined classwise score is set to zero. Its pooled score is
+calculated from all 325 matched cases per seed, rather than by averaging the
+three horizon scores. These conventions distinguish it from the original
+observed-class metric above.
+
 \reporttable{updated_coverage}
 
 Table~\ref{tab:updated-coverage} counts scheduled and eligible cases by split
@@ -1276,11 +1307,14 @@ future observations and categories. These counts describe the observed data;
 the comparison workbook does not provide model-specific scored-case counts.
 
 \subsection{Results}
-Table~\ref{tab:updated-final} compares test MAE and Macro-F1 across forecast
-horizons. The mean MAE averages the three horizons, and bold identifies the best
-value in each column.
+Table~\ref{tab:updated-final} compares test MAE and observed-class Macro-F1 across forecast
+horizons for the original results. Mean MAE averages the horizon scores. Bold identifies the best value in each column.
 
 \reporttable{updated_final}
+
+Table~\ref{tab:updated-matched} compares HAZE with the published methods on the common matched cases, using fixed-five-class Macro-F1. It reports only the metrics available for every method: MAE and Macro-F1 at each horizon, and pooled Macro-F1 over all matched cases. Bold identifies the best value in each column.
+
+\reporttable{updated_matched}
 
 HAZE achieves MAE of 5.598, 9.051 and 10.302~\unit{} at one, two and three
 hours, respectively, averaging 8.317~\unit{}. XGBoost records 5.612, 9.270 and
@@ -1319,6 +1353,95 @@ ARIMA has the highest Macro-F1 of all methods (0.856). Concentration accuracy
 and category performance therefore do not always rank the methods in the same
 order. The univariate results come from the original pipeline.
 
+The matched-comparison rows in Table~\ref{tab:updated-final} compare HAZE with the two adapted
+published methods and persistence on the matched development cases. Each
+number is averaged over three seeds; HAZE is evaluated again on the same cases
+as its competitors. The table's five-class Macro-F1 uses the fixed class set
+described in Section~6.2.
+
+On the 325 matched cases per seed, HAZE has pooled MAE of 7.993~\unit{},
+compared with 10.315 for PM2.5-GNN and 12.400 for SS-BP: reductions of 22.5\%
+and 35.5\%, respectively. HAZE also improves on persistence (9.698~\unit{}) by
+17.6\%. At three hours the adapted graph model's MAE is 12.573~\unit{}, versus
+9.691 for HAZE; SS-BP reaches 13.958. The graph model uses learned inter-station
+messages, while SS-BP selects meteorologically similar historical samples, so
+these differences compare complete adapted systems rather than isolating a
+single architectural component. Three-hour RMSE is 15.322~\unit{} for HAZE,
+19.095 for GNN and 20.790 for SS-BP, showing that larger misses contribute
+substantially to errors for all three methods. Across seeds, HAZE's three-hour
+MAE has standard deviation 0.199~\unit{}, compared with 0.968 for GNN and
+0.430 for SS-BP. In a separate spatial ablation, removing graph
+messages reduces the adapted GNN's pooled MAE from 10.818 to 9.762~\unit{} on
+its own matched set. This suggests that the measured graph configuration did
+not gain from its spatial messages on this sparse network; its comparison set
+differs from the primary benchmark.
+
+For classification, HAZE reaches pooled five-class Macro-F1 of 0.863, compared
+with 0.811 for PM2.5-GNN and 0.740 for SS-BP. The paired daily-block 95\%
+intervals for HAZE's pooled Macro-F1 advantage are [0.015, 0.079] over GNN and
+[0.035, 0.182] over SS-BP. The order of concentration and category results can
+differ: GNN's pooled MAE is higher than persistence's, but its pooled Macro-F1
+is higher (0.811 versus 0.788). The NowCast transformation and category
+boundaries can change the effect of a concentration error on the final label.
+All methods lose classification performance at longer lead times; at three
+hours only three matched observed cases per seed are Very bad. Individual
+horizon intervals can include zero, and these short development-period results
+do not establish performance across other seasons or stations.
+
+The pooled classification accuracies are 86.26\% for HAZE, 80.92\% for
+PM2.5-GNN, 80.00\% for persistence and 77.33\% for SS-BP. Accuracy and
+Macro-F1 answer different questions: for example, at two hours SS-BP has higher
+accuracy than persistence (78.90\% versus 77.06\%), but lower Macro-F1 (0.740
+versus 0.757). The latter gives each class equal weight and thus exposes weaker
+performance on less frequent categories that can be obscured by overall
+accuracy.
+
+Figure~\ref{fig:five-class-confusion} examines the three-hour category errors
+on the same matched set. HAZE correctly identifies 67\% of observed Bad cases,
+compared with 58\% for PM2.5-GNN and 49\% for SS-BP; most remaining Bad cases
+are classified as Poor. Such downward errors can weaken a pollution warning.
+The Very bad row contains only three observed cases per seed, so the apparent
+differences in its recall are sensitive to individual predictions. Percentages
+in the figure are row-normalized and averaged across seeds.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth,height=0.66\textheight,keepaspectratio]{published_five_confusion-000.png}
+\caption{Three-hour category confusion matrices on matched cases.}\label{fig:five-class-confusion}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Five-class Macro-F1 by station and forecast horizon.}\label{tab:published-stations}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\textbf{Station} & \textbf{Horizon} & \textbf{SS-BP} & \textbf{PM2.5-GNN} & \textbf{Persistence} & \textbf{HAZE} \\
+\midrule
+4946812 & 1h & 0.662 & 0.723 & 0.726 & \textbf{0.743} \\
+ & 2h & 0.584 & 0.572 & 0.580 & \textbf{0.622} \\
+ & 3h & 0.459 & 0.501 & 0.553 & \textbf{0.623} \\
+\midrule
+6123215 & 1h & 0.874 & 0.970 & \textbf{0.981} & \textbf{0.981} \\
+ & 2h & 0.733 & 0.864 & 0.778 & \textbf{0.894} \\
+ & 3h & 0.604 & 0.763 & 0.712 & \textbf{0.783} \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:published-stations} shows the category results at each site.
+HAZE leads or ties at both stations and all horizons. At three hours its
+Macro-F1 is 0.623 at station 4946812 and 0.783 at 6123215. The difference
+reflects both forecasting performance and the distribution of category support:
+fixed-five-class Macro-F1 assigns zero to a class without a defined F1, so
+station-level values should be interpreted alongside the classes present.
+
+Forecast availability also affects the comparison. Across all three horizons
+and seeds, HAZE, PM2.5-GNN and persistence each produce 1,002 of 1,002 eligible
+predictions, whereas SS-BP produces 975 (97.3\%). The matched comparison uses
+the 325 cases per seed for which every method and seed returns a prediction;
+the accuracy table therefore describes shared cases, while coverage captures
+availability over the broader eligible set.
+
 \reporttable{updated_support}
 Table~\ref{tab:updated-support} describes the category distribution of eligible
 observed test outcomes. Very bad hours are few and no Hazardous hour occurs;
@@ -1346,24 +1469,23 @@ are reported as a separate benchmark rather than linked to its accuracy scores.
 
 \begin{table}[H]
 \centering\small
-\caption{Serving cost per request on one CPU thread, three-month calendar. Median
-stage times do not add exactly to the end-to-end percentiles.}\label{tab:system}
+\caption{Serving cost per request on one CPU thread.}\label{tab:system}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
 \textbf{Quantity} & \textbf{XGBoost} & \textbf{RF} & \textbf{KNN} & \textbf{HAZE} \\
 \midrule
-Feature building, median (ms) & 110.5 & 110.5 & 110.5 & 110.5 \\
-Preprocessing, median (ms) & 7.7 & 7.6 & 7.8 & 7.7 \\
-Model inference, median (ms) & 1.3 & 19.6 & 3.9 & 21.8 \\
-Category step, median (ms) & 0.9 & 1.0 & 1.1 & 1.1 \\
+Feature building p50 (ms) & 110.5 & 110.5 & 110.5 & 110.5 \\
+Preprocessing p50 (ms) & 7.7 & 7.6 & 7.8 & 7.7 \\
+Model inference p50 (ms) & 1.3 & 19.6 & 3.9 & 21.8 \\
+Category step p50 (ms) & 0.9 & 1.0 & 1.1 & 1.1 \\
 \midrule
-End-to-end p50 (ms) & 120.6 & 138.9 & 123.4 & 141.2 \\
-End-to-end p95 (ms) & 127.2 & 146.6 & 130.9 & 148.4 \\
-End-to-end p99 (ms) & 140.9 & 158.3 & 142.8 & 165.3 \\
+Request p50 (ms) & 120.6 & 138.9 & 123.4 & 141.2 \\
+Request p95 (ms) & 127.2 & 146.6 & 130.9 & 148.4 \\
+Request p99 (ms) & 140.9 & 158.3 & 142.8 & 165.3 \\
 \midrule
 Stored models (MB) & 5.4 & 25.3 & 8.8 & 30.7 \\
 Cold start (ms) & 32.8 & 46.7 & 13.4 & 74.5 \\
-Requests per second per core & 8.2 & 7.2 & 8.0 & 7.0 \\
+Requests/s per core & 8.2 & 7.2 & 8.0 & 7.0 \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -1374,6 +1496,46 @@ The workbook's latency-derived estimate is approximately seven requests per
 second per core; sustained service throughput and network overhead require a
 separate measurement. The benchmark suggests feature construction is a useful
 place to investigate optimization.
+
+Table~\ref{tab:system-common} brings together the two metrics available for all
+methods: median request latency and model storage. The published-method rows
+come from a separate execution protocol and their request times reflect different
+model update schedules.
+
+\begin{table}[H]
+\centering\small
+\caption{Median request latency and model storage.}\label{tab:system-common}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+\textbf{Benchmark} & \textbf{Method} & \textbf{Request p50 (ms)} & \textbf{Model storage (MB)} \\
+\midrule
+Serving & XGBoost & 120.60 & 5.40 \\
+ & Random Forest & 138.90 & 25.30 \\
+ & KNN & 123.40 & 8.80 \\
+ & HAZE & 141.20 & 30.70 \\
+\midrule
+Published-method & Persistence & 25.57 & 0.00 \\
+ & SS-BP & 1,276.79 & 0.02 \\
+ & PM2.5-GNN & 60.16 & 31.72 \\
+ & HAZE & 57.70 & 31.63 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In the published-method benchmark, persistence has request p50 of 25.57~ms,
+followed by HAZE (57.70~ms), PM2.5-GNN (60.16~ms) and SS-BP (1,276.79~ms).
+The GNN p50 and payload are calculated by adding the corrected differences of
+2.46~ms and 0.09~MB to HAZE's values; the GNN p95 is omitted pending its
+correction. Their
+update schedules differ: GNN serves a static fit, SS-BP refits at each issue,
+and HAZE refits daily. In this offline runner, the first HAZE request of a day
+triggers the daily fit, which contributes to its 18,851.06~ms p95; the p50 and
+p95 therefore reflect both prediction and the scheduling of updates, rather
+than prediction-only latency. HAZE's 31.63~MB payload is close to GNN's
+31.72~MB, while SS-BP's payload is 0.02~MB. Costs are averaged over seeds under concurrent CPU
+load and payload sizes exclude observation caches. The benchmark illustrates
+an accuracy--operational-cost trade-off and motivates scheduling the daily fit
+before requests when implementing the service.
 
 \section{Ablation Studies}\label{sec:history}
 \subsection{Historical training calendar ablation}
@@ -1453,6 +1615,50 @@ Together, the results motivate a balance between a sufficiently large sample,
 recency and seasonal relevance. The HAZE row and the eight alternative rows
 come from different result sets, so establishing a definitive calendar ranking
 requires evaluating all nine on the same forecast cases.
+
+\subsection{Sample selection and model components}
+The published-method benchmark provides three further paired ablations on
+334 shared cases per seed (Table~\ref{tab:published-ablation}). They examine
+sample selection, HAZE's two components, and the effect of spatial messages in
+the adapted graph model. Each comparison uses its own matched set and reports
+the mean and standard deviation across three seeds.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Matched ablations of selection, ensemble components and graph messages.}\label{tab:published-ablation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+\textbf{Ablation} & \textbf{Method} & \textbf{Pooled MAE (\unit{}) $\downarrow$} \\
+\midrule
+Sample selection & HAZE, recent window & $\mathbf{8.347 \pm 0.091}$ \\
+ & HAZE, similarity selection & $8.720 \pm 0.035$ \\
+\midrule
+Components & HAZE & $8.347 \pm 0.091$ \\
+ & Random Forest & $8.517 \pm 0.124$ \\
+ & XGBoost & $\mathbf{8.336 \pm 0.049}$ \\
+\midrule
+Spatial messages & PM2.5-GNN & $10.818 \pm 0.730$ \\
+ & PM2.5-GNN, no spatial messages & $\mathbf{9.762 \pm 0.512}$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In the count-matched selection comparison, the recent window lowers pooled MAE
+from 8.720 to 8.347~\unit{}, a difference of 0.373~\unit{} (4.3\%). This
+suggests that, for the evaluated cases, examples close in time provide more
+useful training information than the alternative similarity-selected sample
+at the same sample count. The result complements the calendar comparison by
+reducing the confounding effect of the number of selected examples.
+
+The component comparison gives a more nuanced picture of averaging. HAZE's
+8.347~\unit{} is lower than Random Forest's 8.517 but slightly higher than
+XGBoost's 8.336, a difference of 0.011~\unit{}. Averaging therefore provides
+performance close to the stronger component on this set, rather than a uniform
+gain over it. In the spatial ablation, disabling graph messages lowers the
+adapted PM2.5-GNN's MAE by 1.056~\unit{} (9.8\%). The sparse graph or its
+available inputs may limit the usefulness of spatial propagation here; the
+result concerns this adaptation and should not be generalized to every graph
+network or monitoring system.
 
 \subsection{Cost of the training calendar}
 The calendar ablation above concerns accuracy. Table~\ref{tab:calendar-cost}
@@ -1574,6 +1780,7 @@ M. K. Hossen, Y.-T. Peng and M. C. Chen, ``Enhancing PM2.5 prediction by mitigat
 \bibitem[Hussain et al.(2026)]{hussain2026}
 E. Hussain, Y. Li and A. R. Ahad, ``Imputation bias in ARIMA air quality models,'' \emph{Algorithms}, vol. 19, no. 6, article 449, 2026. \url{https://doi.org/10.3390/a19060449}.
 \bibitem[Li et al.(2025)]{li2025} J. Li, J. Chen, R. You and Q. He, ``PM2.5 concentration prediction: ultrahigh spatiotemporal resolution achieved by combining machine learning and low-cost sensors,'' Sensors, vol. 25, no. 17, article 5527, 2025. \url{https://doi.org/10.3390/s25175527}.
+\bibitem[Liu et al.(2015)]{liu2015ssbp} Y. Liu, Q. Zhu, D. Yao and W. Xu, ``Forecasting Urban Air Quality via a Back-Propagation Neural Network and a Selection Sample Rule,'' \emph{Atmosphere}, vol. 6, no. 7, pp. 891--907, 2015. \url{https://doi.org/10.3390/atmos6070891}.
 \bibitem[Meesang et al.(2026)]{meesang2026} W. Meesang, E. Baothong, K. Somkantha and W. Kultangwattana, ``Performance analysis of classical time series and machine learning models for PM2.5 and PM10 forecasting: A case study at an air quality monitoring station in Udon Thani, Thailand,'' AIMS Environmental Science, vol. 13, no. 3, pp. 528 to 549, 2026. \url{https://doi.org/10.3934/environsci.2026022}.
 \bibitem[Nhung et al.(2022)]{nhung2022} N. T. T. Nhung, E. Jegasothy, N. T. K. Ngan, N. X. Truong, N. T. N. Thanh, G. B. Marks and G. G. Morgan, ``Mortality burden due to exposure to outdoor fine particulate matter in Hanoi, Vietnam: Health impact assessment,'' International Journal of Public Health, vol. 67, article 1604331, 2022. \url{https://doi.org/10.3389/ijph.2022.1604331}.
 \bibitem[Open-Meteo(n.d.)]{openmeteo} Open-Meteo, ``Historical Weather API,'' documentation. \url{https://open-meteo.com/en/docs/historical-weather-api}. Accessed 10 December 2026.

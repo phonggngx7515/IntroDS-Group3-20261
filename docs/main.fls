@@ -1,5 +1,5 @@
 PWD D:\IntroDS-Group3-20261\docs
-INPUT C:\Users\Admin\AppData\Local\MiKTeX\miktex\data\le\xetex\xelatex.fmt
+INPUT C:\Users\Admin\AppData\Local\MiKTeX\miktex\data\le\pdftex\pdflatex.fmt
 INPUT main.tex
 OUTPUT main.log
 INPUT C:\Program Files\MiKTeX\tex\latex\base\article.cls
@@ -7,23 +7,23 @@ INPUT C:\Program Files\MiKTeX\tex\latex\base\article.cls
 INPUT C:\Program Files\MiKTeX\tex\latex\base\size12.clo
 INPUT C:\Program Files\MiKTeX\tex\latex\base\size12.clo
 INPUT C:\Program Files\MiKTeX\tex\latex\base\size12.clo
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr12.tfm
 INPUT C:\Program Files\MiKTeX\tex\generic\iftex\iftex.sty
 INPUT C:\Program Files\MiKTeX\tex\generic\iftex\iftex.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\fontspec\fontspec.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\fontspec\fontspec.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\l3packages\xparse\xparse.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\l3packages\xparse\xparse.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\l3kernel\expl3.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\l3kernel\expl3.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\l3backend\l3backend-xetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\l3backend\l3backend-xetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\fontspec\fontspec-xetex.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\fontspec\fontspec-xetex.sty
+INPUT C:\Program Files\MiKTeX\tex\latex\base\inputenc.sty
+INPUT C:\Program Files\MiKTeX\tex\latex\base\inputenc.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\base\fontenc.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\base\fontenc.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\fontspec\fontspec.cfg
-INPUT C:\Program Files\MiKTeX\tex\latex\fontspec\fontspec.cfg
-INPUT C:\Program Files\MiKTeX\tex\latex\fontspec\fontspec.cfg
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5enc.def
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5enc.def
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5enc.def
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5enc.dfu
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5enc.dfu
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5enc.dfu
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5cmr.fd
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5cmr.fd
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5cmr.fd
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnr12.tfm
 INPUT C:\Program Files\MiKTeX\tex\latex\geometry\geometry.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\geometry\geometry.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics\keyval.sty
@@ -49,9 +49,9 @@ INPUT C:\Program Files\MiKTeX\tex\latex\xcolor\xcolor.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics-cfg\color.cfg
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics-cfg\color.cfg
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics-cfg\color.cfg
-INPUT C:\Program Files\MiKTeX\tex\latex\graphics-def\xetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\graphics-def\xetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\graphics-def\xetex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\graphics-def\pdftex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\graphics-def\pdftex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\graphics-def\pdftex.def
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics\mathcolor.ltx
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics\mathcolor.ltx
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics\mathcolor.ltx
@@ -66,9 +66,9 @@ INPUT C:\Program Files\MiKTeX\tex\latex\graphics\trig.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics-cfg\graphics.cfg
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics-cfg\graphics.cfg
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics-cfg\graphics.cfg
-INPUT C:\Program Files\MiKTeX\tex\latex\pdfpages\ppxetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\pdfpages\ppxetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\pdfpages\ppxetex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\pdfpages\pppdftex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\pdfpages\pppdftex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\pdfpages\pppdftex.def
 INPUT C:\Program Files\MiKTeX\tex\latex\pgf\frontendlayer\tikz.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\pgf\frontendlayer\tikz.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\pgf\basiclayer\pgf.sty
@@ -92,9 +92,8 @@ INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsys.code.tex
 INPUT C:\Program Files\MiKTeX\tex\generic\pgf\utilities\pgfkeys.code.tex
 INPUT C:\Program Files\MiKTeX\tex\generic\pgf\utilities\pgfkeyslibraryfiltered.code.tex
 INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgf.cfg
-INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsys-xetex.def
-INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsys-xetex.def
-INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsys-dvipdfmx.def
+INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsys-pdftex.def
+INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsys-pdftex.def
 INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsys-common-pdf.def
 INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsyssoftpath.code.tex
 INPUT C:\Program Files\MiKTeX\tex\generic\pgf\systemlayer\pgfsyssoftpath.code.tex
@@ -168,9 +167,9 @@ INPUT C:\Program Files\MiKTeX\tex\generic\pgf\frontendlayer\tikz\libraries\tikzl
 INPUT C:\Program Files\MiKTeX\tex\generic\pgf\frontendlayer\tikz\libraries\tikzlibrarytopaths.code.tex
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype.sty
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype.sty
-INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype-xetex.def
-INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype-xetex.def
-INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype-xetex.def
+INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype-pdftex.def
+INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype-pdftex.def
+INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype-pdftex.def
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype.cfg
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype.cfg
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\microtype.cfg
@@ -249,14 +248,13 @@ INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\puenc.def
 INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\puenc.def
 INPUT C:\Program Files\MiKTeX\tex\latex\url\url.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\url\url.sty
-INPUT C:\Program Files\MiKTeX\fonts\tfm\adobe\zapfding\pzdr.tfm
 INPUT C:\Program Files\MiKTeX\tex\generic\bitset\bitset.sty
 INPUT C:\Program Files\MiKTeX\tex\generic\bitset\bitset.sty
 INPUT C:\Program Files\MiKTeX\tex\generic\bigintcalc\bigintcalc.sty
 INPUT C:\Program Files\MiKTeX\tex\generic\bigintcalc\bigintcalc.sty
-INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\hxetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\hxetex.def
-INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\hxetex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\hpdftex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\hpdftex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\hyperref\hpdftex.def
 INPUT C:\Program Files\MiKTeX\tex\latex\rerunfilecheck\rerunfilecheck.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\rerunfilecheck\rerunfilecheck.sty
 INPUT C:\Program Files\MiKTeX\tex\generic\uniquecounter\uniquecounter.sty
@@ -271,25 +269,38 @@ INPUT C:\Program Files\MiKTeX\tex\latex\caption\ltcaption.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\caption\ltcaption.sty
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\fancyhdr\fancyhdr.sty
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\fancyhdr\fancyhdr.sty
+INPUT C:\Program Files\MiKTeX\tex\latex\l3backend\l3backend-pdftex.def
+INPUT C:\Program Files\MiKTeX\tex\latex\l3backend\l3backend-pdftex.def
 INPUT .\main.aux
 INPUT .\main.aux
 INPUT main.aux
 OUTPUT main.aux
+INPUT C:\Program Files\MiKTeX\tex\context\base\mkii\supp-pdf.mkii
+INPUT C:\Program Files\MiKTeX\tex\context\base\mkii\supp-pdf.mkii
+INPUT C:\Program Files\MiKTeX\tex\context\base\mkii\supp-pdf.mkii
+INPUT C:\Program Files\MiKTeX\tex\latex\epstopdf-pkg\epstopdf-base.sty
+INPUT C:\Program Files\MiKTeX\tex\latex\epstopdf-pkg\epstopdf-base.sty
+INPUT C:\Program Files\MiKTeX\tex\latex\00miktex\epstopdf-sys.cfg
+INPUT C:\Program Files\MiKTeX\tex\latex\00miktex\epstopdf-sys.cfg
+INPUT C:\Program Files\MiKTeX\tex\latex\00miktex\epstopdf-sys.cfg
 INPUT C:\Program Files\MiKTeX\tex\latex\pdflscape\pdflscape.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\pdflscape\pdflscape.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\pdflscape\pdflscape-nometadata.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\pdflscape\pdflscape-nometadata.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics\lscape.sty
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics\lscape.sty
+INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-cmr.cfg
+INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-cmr.cfg
+INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-cmr.cfg
 INPUT C:\Program Files\MiKTeX\tex\latex\graphics\color.sty
 INPUT .\main.out
 INPUT .\main.out
 INPUT main.out
 INPUT main.out
+OUTPUT main.pdf
 INPUT .\main.out
 INPUT .\main.out
 OUTPUT main.out
-INPUT assets\charter_cover.pdf
 INPUT .\assets\charter_cover.pdf
 INPUT .\assets\charter_cover.pdf
 INPUT .\assets\charter_cover.pdf
@@ -303,12 +314,16 @@ INPUT .\assets\charter_cover.pdf
 INPUT .\assets\charter_cover.pdf
 INPUT .\assets\charter_cover.pdf
 INPUT .\assets\charter_cover.pdf
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnr17.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnbx12.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnbx12.tfm
 INPUT .\assets\charter_cover.pdf
-INPUT .\assets\charter_cover.pdf
-INPUT .\assets\charter_cover.pdf
-INPUT .\assets\charter_cover.pdf
-INPUT .\assets\charter_cover.pdf
-OUTPUT main.xdv
+INPUT C:\Users\Admin\AppData\Local\MiKTeX\fonts\map\pdftex\pdftex.map
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnr10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnbx10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr8.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr6.tfm
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmmi10.tfm
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmmi8.tfm
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmmi6.tfm
@@ -336,12 +351,13 @@ INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-msb.cfg
 INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-msb.cfg
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm7.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr10.tfm
-INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-cmr.cfg
-INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-cmr.cfg
-INPUT C:\Users\Admin\AppData\Roaming\MiKTeX\tex\latex\microtype\mt-cmr.cfg
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr8.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr6.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnr8.tfm
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5cmtt.fd
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5cmtt.fd
+INPUT C:\Program Files\MiKTeX\tex\latex\vntex\t5cmtt.fd
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vntt10.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnr17.tfm
+INPUT C:\Program Files\MiKTeX\fonts\tfm\vntex\vnr\vnbx12.tfm
 INPUT .\main.toc
 INPUT .\main.toc
 INPUT main.toc
@@ -350,102 +366,3 @@ INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmsy10.tfm
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmex10.tfm
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam10.tfm
 INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmr12.tfm
-OUTPUT main.toc
-INPUT .\main.lof
-INPUT .\main.lof
-INPUT main.lof
-OUTPUT main.lof
-INPUT .\main.lot
-INPUT .\main.lot
-INPUT main.lot
-OUTPUT main.lot
-INPUT .\tables\stations.tex
-INPUT .\tables\stations.tex
-INPUT tables\stations.tex
-INPUT .\results\eda\a1_completeness.png
-INPUT .\results\eda\a1_completeness.png
-INPUT .\results\eda\a2_distribution.png
-INPUT .\results\eda\a2_distribution.png
-INPUT .\results\eda\a7_corr.png
-INPUT .\results\eda\a7_corr.png
-INPUT .\results\eda\a1_gaps.png
-INPUT .\results\eda\a1_gaps.png
-INPUT .\results\eda\a4_season_hour.png
-INPUT .\results\eda\a4_season_hour.png
-INPUT .\results\eda\a6_acf.png
-INPUT .\results\eda\a6_acf.png
-INPUT .\results\eda\a6_naive.png
-INPUT .\results\eda\a6_naive.png
-INPUT .\results\eda\a8_stations.png
-INPUT .\results\eda\a8_stations.png
-INPUT .\results\eda\a9_similarity.png
-INPUT .\results\eda\a9_similarity.png
-INPUT .\results\eda\a12_jumps.png
-INPUT .\results\eda\a12_jumps.png
-INPUT .\results\eda\a15_leakage.png
-INPUT .\results\eda\a15_leakage.png
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmex7.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmex7.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam10.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam7.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msam5.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm10.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm7.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\symbols\msbm5.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmmib10.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmmib8.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmmib6.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbsy10.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmbsy8.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\amsfonts\cmextra\cmbsy6.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbx12.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbx8.tfm
-INPUT C:\Program Files\MiKTeX\fonts\tfm\public\cm\cmbx6.tfm
-INPUT .\tables\updated_coverage.tex
-INPUT .\tables\updated_coverage.tex
-INPUT tables\updated_coverage.tex
-INPUT .\tables\updated_final.tex
-INPUT .\tables\updated_final.tex
-INPUT tables\updated_final.tex
-INPUT .\results\updated_forecasts.png
-INPUT .\results\updated_forecasts.png
-INPUT .\tables\updated_support.tex
-INPUT .\tables\updated_support.tex
-INPUT tables\updated_support.tex
-INPUT .\results\updated_confusion.png
-INPUT .\results\updated_confusion.png
-INPUT .\results\deployment_profile.pdf
-INPUT .\results\deployment_profile.pdf
-INPUT .\tables\updated_calendars.tex
-INPUT .\tables\updated_calendars.tex
-INPUT tables\updated_calendars.tex
-INPUT .\tables\updated_ablation.tex
-INPUT .\tables\updated_ablation.tex
-INPUT tables\updated_ablation.tex
-INPUT .\tables\preprocessing_missing.tex
-INPUT .\tables\preprocessing_missing.tex
-INPUT tables\preprocessing_missing.tex
-INPUT .\results\eda\a3_extremes.png
-INPUT .\results\eda\a3_extremes.png
-INPUT .\results\eda\a4_calendar.png
-INPUT .\results\eda\a4_calendar.png
-INPUT .\results\eda\a7_pollution_rose.png
-INPUT .\results\eda\a7_pollution_rose.png
-INPUT .\results\eda\a7_response.png
-INPUT .\results\eda\a7_response.png
-INPUT .\results\eda\a9_drift.png
-INPUT .\results\eda\a9_drift.png
-INPUT .\results\eda\a10_categories.png
-INPUT .\results\eda\a10_categories.png
-INPUT .\results\eda\a11_episode_anatomy.png
-INPUT .\results\eda\a11_episode_anatomy.png
-INPUT .\results\eda\a13_lags_interaction.png
-INPUT .\results\eda\a13_lags_interaction.png
-INPUT .\results\eda\a14_imputation.png
-INPUT .\results\eda\a14_imputation.png
-INPUT .\results\eda\a16_station_profiles.png
-INPUT .\results\eda\a16_station_profiles.png
-INPUT main.aux
-INPUT .\main.out
-INPUT .\main.out
