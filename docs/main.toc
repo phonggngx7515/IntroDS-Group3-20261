@@ -33,14 +33,14 @@
 \contentsline {subsection}{\numberline {6.2}Baselines}{24}{subsection.72}%
 \contentsline {subsection}{\numberline {6.3}Metrics}{25}{subsection.73}%
 \contentsline {subsection}{\numberline {6.4}Results}{27}{subsection.78}%
-\contentsline {subsection}{\numberline {6.5}System performance}{31}{subsection.86}%
-\contentsline {section}{\numberline {7}Ablation Studies}{33}{section.89}%
-\contentsline {subsection}{\numberline {7.1}Historical training calendar ablation}{33}{subsection.90}%
-\contentsline {subsection}{\numberline {7.2}Sample selection and model components}{36}{subsection.93}%
-\contentsline {subsection}{\numberline {7.3}Cost of the training calendar}{37}{subsection.95}%
-\contentsline {subsection}{\numberline {7.4}Daily refitting and sensor outages}{38}{subsection.97}%
-\contentsline {section}{\numberline {8}Conclusion}{38}{section.99}%
-\contentsline {section}{\numberline {A}Input Data Dictionary}{44}{appendix.101}%
-\contentsline {section}{\numberline {B}NowCast Category Calculation}{45}{appendix.102}%
-\contentsline {section}{\numberline {C}Engineered Feature Reference}{45}{appendix.104}%
-\contentsline {section}{\numberline {D}Additional Exploratory Figures}{48}{appendix.105}%
+\contentsline {subsection}{\numberline {6.5}System performance}{32}{subsection.87}%
+\contentsline {section}{\numberline {7}Ablation Studies}{33}{section.90}%
+\contentsline {subsection}{\numberline {7.1}Historical training calendar ablation}{33}{subsection.91}%
+\contentsline {subsection}{\numberline {7.2}Sample selection and model components}{36}{subsection.94}%
+\contentsline {subsection}{\numberline {7.3}Cost of the training calendar}{36}{subsection.96}%
+\contentsline {subsection}{\numberline {7.4}Daily refitting and sensor outages}{37}{subsection.98}%
+\contentsline {section}{\numberline {8}Conclusion}{38}{section.100}%
+\contentsline {section}{\numberline {A}Input Data Dictionary}{43}{appendix.102}%
+\contentsline {section}{\numberline {B}NowCast Category Calculation}{44}{appendix.103}%
+\contentsline {section}{\numberline {C}Engineered Feature Reference}{44}{appendix.105}%
+\contentsline {section}{\numberline {D}Additional Exploratory Figures}{47}{appendix.106}%

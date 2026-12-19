@@ -2,25 +2,25 @@
 \begin{table}[htbp]
 \centering
 \small
-\caption{Historical values for eight alternative calendars are retained from the previous report. The HAZE row is from the newer workbook's So\_sanh\_W3M sheet. The runs and case sets have not been reconciled, so the rows should not be ranked against each other. MAE is in \unit{}. Training-row counts are retained from the earlier report.}\label{tab:updated-ablation}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\caption{Historical values for eight alternative calendars are retained from the previous report. The HAZE row is from the newer workbook's So\_sanh\_W3M sheet. The runs and case sets have not been reconciled, so the rows should not be ranked against each other. MAE is in \unit{}; Macro-F1 is computed over observed classes. Training-row counts are retained from the earlier report.}\label{tab:updated-ablation}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
 \toprule
- & & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} \\
-\cmidrule(lr){3-6}
-\textbf{Training selection} & \textbf{\shortstack{Training\\rows}} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} \\
+ & & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{4}{c}{\textbf{Macro-F1}} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+\textbf{Training selection} & \textbf{\shortstack{Training\\rows}} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} \\
 \midrule
-W1M & 2,487 & 5.899 & 9.689 & 10.516 & 8.701 \\
-W1Y & 33,611 & 5.680 & 9.457 & 10.902 & 8.680 \\
-W3Y & 63,393 & 5.773 & 9.751 & 10.835 & 8.787 \\
+W1M & 2,487 & 5.899 & 9.689 & 10.516 & 8.701 & 0.925 & 0.831 & 0.810 & 0.856 \\
+W1Y & 33,611 & 5.680 & 9.457 & 10.902 & 8.680 & 0.944 & 0.848 & 0.806 & 0.866 \\
+W3Y & 63,393 & 5.773 & 9.751 & 10.835 & 8.787 & 0.938 & 0.854 & 0.810 & 0.867 \\
 \midrule
-M\_DAY & 1,854 & 6.142 & 9.964 & 11.640 & 9.249 \\
-M\_WEEK & 13,749 & 5.951 & 10.023 & 11.555 & 9.176 \\
+M\_DAY & 1,854 & 6.142 & 9.964 & 11.640 & 9.249 & 0.929 & 0.833 & 0.745 & 0.836 \\
+M\_WEEK & 13,749 & 5.951 & 10.023 & 11.555 & 9.176 & 0.938 & 0.826 & 0.756 & 0.840 \\
 \midrule
-Y\_DAY & 119 & 6.013 & 10.030 & 11.555 & 9.199 \\
-Y\_WEEK & 842 & 5.954 & 10.380 & 11.273 & 9.203 \\
-Y\_MONTH & 3,989 & 5.595 & 9.499 & 10.793 & 8.629 \\
+Y\_DAY & 119 & 6.013 & 10.030 & 11.555 & 9.199 & 0.937 & 0.805 & 0.677 & 0.806 \\
+Y\_WEEK & 842 & 5.954 & 10.380 & 11.273 & 9.203 & 0.917 & 0.835 & 0.782 & 0.845 \\
+Y\_MONTH & 3,989 & 5.595 & 9.499 & 10.793 & 8.629 & 0.924 & 0.831 & 0.831 & 0.862 \\
 \midrule
-HAZE & 7,288 & 5.598 & 9.051 & 10.302 & 8.317 \\
+HAZE & 7,288 & 5.598 & 9.051 & 10.302 & 8.317 & 0.958 & 0.854 & 0.818 & 0.877 \\
 \bottomrule
 \end{tabular*}
 \end{table}

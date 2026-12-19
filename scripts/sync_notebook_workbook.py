@@ -63,11 +63,11 @@ def main():
         assert abs(baseline["mae"][3] - float(wb["03_cell13"][mae_cell].value)) < .001
         assert abs(baseline["f1"][3] - float(wb["04_cell13"][f1_cell].value)) < .001
         data[name] = baseline
-    scores = [data[name]["mae"][:4] + data[name]["f1"][:3] for name in data]
-    best = [min(r[j] for r in scores) if j < 4 else max(r[j] for r in scores) for j in range(7)]
+    scores = [data[name]["mae"][:4] + data[name]["f1"][:4] for name in data]
+    best = [min(r[j] for r in scores) if j < 4 else max(r[j] for r in scores) for j in range(8)]
     rows = []
     for name in ("ARIMA", "SARIMA", "Random Forest", "XGBoost", "KNN", "Ensemble"):
-        values = data[name]["mae"][:4] + data[name]["f1"][:3]
+        values = data[name]["mae"][:4] + data[name]["f1"][:4]
         formatted = []
         for i, v in enumerate(values):
             q = f"{v:.3f}"
@@ -83,12 +83,12 @@ def main():
         ["HAZE (matched)", r"\textbf{5.497}", r"\textbf{8.784}", r"\textbf{9.691}", "--",
          r"\textbf{0.949}", r"\textbf{0.858}", r"\textbf{0.788}", r"\textbf{0.863}"],
     ]
-    original = [r[:-1] for r in rows]  # drop the "--" pooled placeholder
+    original = [r[:-1] for r in rows]  # drop the trailing placeholder
     latex.OUT = ROOT / "docs" / "tables"
-    latex.table("updated_final", ["Method", "1h", "2h", "3h", "Mean", "1h", "2h", "3h"], original,
+    latex.table("updated_final", ["Method", "1h", "2h", "3h", "Mean", "1h", "2h", "3h", "Mean"], original,
                 r"Test MAE and observed-class Macro-F1 by forecast horizon (original results). Bold marks the best value in each column.",
-                "tab:updated-final", align="lrrrrrrr", tidy=True, break_after=(5,),
-                group_header=r" & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{3}{c}{\textbf{Macro-F1}} \\" + "\n" + r"\cmidrule(lr){2-5}\cmidrule(l){6-8}")
+                "tab:updated-final", align="lrrrrrrrr", tidy=True, break_after=(5,),
+                group_header=r" & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{4}{c}{\textbf{Macro-F1}} \\" + "\n" + r"\cmidrule(lr){2-5}\cmidrule(l){6-9}")
     # Matched comparison: only metrics available for every method
     # (horizon MAE, horizon Macro-F1 and pooled Macro-F1).
     matched_rows = [[m[0], m[1], m[2], m[3], m[5], m[6], m[7], m[8]] for m in matched]
@@ -111,10 +111,10 @@ def main():
     old = re.sub(r"\\caption\{.*?\}\\label\{tab:updated-ablation\}",
                  lambda _: (r"\caption{Historical values for eight alternative calendars are retained from the previous report. "
                             r"The HAZE row is from the newer workbook's So\_sanh\_W3M sheet. The runs and case sets have not been reconciled, "
-                            r"so the rows should not be ranked against each other. MAE is in \unit{}. "
+                            r"so the rows should not be ranked against each other. MAE is in \unit{}; Macro-F1 is computed over observed classes. "
                             r"Training-row counts are retained from the earlier report.}\label{tab:updated-ablation}"), old, count=1, flags=re.S)
     old = re.sub(r"\\textbf\{([0-9]+\.[0-9]+)\}", r"\1", old)
-    haze_row = "HAZE & 7,288 & " + " & ".join(f"{v:.3f}" for v in data["Ensemble"]["mae"]) + r" \\"
+    haze_row = "HAZE & 7,288 & " + " & ".join(f"{v:.3f}" for v in data["Ensemble"]["mae"] + data["Ensemble"]["f1"]) + r" \\"
     old, n = re.subn(r"(?m)^HAZE\s*&.*?\\\\\s*$", lambda _: haze_row, old)
     assert n == 1
     table.write_text(old, encoding="utf-8")

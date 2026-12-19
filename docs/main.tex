@@ -1308,7 +1308,7 @@ the comparison workbook does not provide model-specific scored-case counts.
 
 \subsection{Results}
 Table~\ref{tab:updated-final} compares test MAE and observed-class Macro-F1 across forecast
-horizons for the original results. Mean MAE averages the horizon scores. Bold identifies the best value in each column.
+horizons for the original results. Each Mean column averages the three horizon scores. Bold identifies the best value in each column.
 
 \reporttable{updated_final}
 
@@ -1560,7 +1560,7 @@ Table~\ref{tab:updated-calendars} illustrates all nine for the same cutoff.
 \reporttable{updated_calendars}
 \FloatBarrier
 
-\textbf{Results.} Table~\ref{tab:updated-ablation} reports horizon-specific MAE
+\textbf{Results.} Table~\ref{tab:updated-ablation} reports horizon-specific MAE and Macro-F1
 and the number of real training rows at the first test cutoff. The eight
 alternative calendars are retained from the earlier evaluation; the HAZE row
 uses the updated workbook. The analysis below compares the eight alternatives
