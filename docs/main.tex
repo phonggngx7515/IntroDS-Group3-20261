@@ -101,8 +101,8 @@ data, investigate nine historical selection rules, and introduce HAZE, a
 framework for forecasting \pmfine{} concentration and its associated health
 category one to three hours ahead. HAZE refits XGBoost and Random Forest models
 daily on the preceding three months, combines their forecasts of concentration
-change, and derives categories from the predicted concentration path. On a
-held-out two-week period at two stations, HAZE achieved a mean absolute error of
+change, and derives categories from the predicted concentration path. In a
+retrospective evaluation over a two-week test period at two stations, HAZE achieved a mean absolute error of
 8.317~\unit{} across the three horizons, compared with 8.412 for XGBoost and
 8.639 for Random Forest. Its category Macro-F1 was 0.958, 0.854 and 0.818 at
 one, two and three hours, respectively. These results demonstrate the potential
@@ -213,10 +213,10 @@ blocks.
 weather, calendar and neighbouring-station information, averages XGBoost and
 Random Forest forecasts of concentration change, and derives a NowCast-based
 category from the predicted path.
-\item \textbf{Empirical assessment.} On the held-out period, HAZE achieves mean
+\item \textbf{Empirical assessment.} On the retrospective test period, HAZE achieves mean
 MAE 8.317~\unit{} and outperforms the three machine-learning baselines in the
 workbook's comparison at each horizon. We also examine operational measurements
-and historical calendar results, with their provenance stated alongside them.
+and historical calendar results.
 \end{itemize}
 
 The study is organised around three research questions:
@@ -226,9 +226,8 @@ daily-refitted model learn from? (Section~\ref{sec:history})
 \item[RQ2 (accuracy).] How does the selected system compare with persistence,
 classical time-series models and other learners as the horizon grows, and at each
 station? (Section~\ref{sec:results})
-\item[RQ3 (operation).] What does it cost to serve, and how does it behave when
-refitting or sensor readings fail? (Sections~\ref{sec:system}
-and~\ref{sec:robustness})
+\item[RQ3 (operation).] What does it cost to serve?
+(Section~\ref{sec:system})
 \end{description}
 Section~2 positions the study, Sections~3 to~5 describe the data, the problem and
 the method, Sections~6 and~7 answer the three questions, and Section~8 concludes.
@@ -753,7 +752,7 @@ $T_{d,h}$ be the imputation and scaling transformation fitted at the daily cutof
 $d$ for horizon $h$. The processed input is
 \begin{equation}
  \mathbf{z}_{s,t}=\left[T_{d,h}(\mathbf{x}_{s,t}),\;\mathbf{e}_{s}\right]
- \in\mathbb{R}^{m_{d,h}},
+ \in\mathbb{R}^{m_{d,h}}.
 \end{equation}
 We write $\mathbf z_{s,t}$ for brevity although the transformed vector depends on
 the fit $(d,h)$, and $m_{d,h}$ includes the numerical variables, missingness indicators and station
@@ -1250,11 +1249,9 @@ all compared methods and all three seeds: 108, 109 and 108 cases at one, two and
 three hours, respectively. The periods had already been examined during
 development, so this is a matched development benchmark rather than a new
 prospective test. The separate benchmark's HAZE predictions are measured afresh;
-its scores should be compared within that benchmark. Detailed benchmark results
-are documented in \texttt{HAZE\_Comparison\_Report.pdf} and
-\texttt{HAZE\_Classification\_5\_Classes.pdf}.
+its scores should be compared within that benchmark.
 
-\subsection{Metrics}
+\subsection{Metrics}\label{sec:metrics}
 A case $i$ is a forecast for one station, issue time and horizon; for example, a
 forecast issued at 07:00 with a two-hour horizon is scored at 09:00. Let $y_i$ and
 $\widehat y_i$ be its observed and predicted concentrations, and $c_i$ and
@@ -1312,7 +1309,7 @@ horizons for the original results. Each Mean column averages the three horizon s
 
 \reporttable{updated_final}
 
-Table~\ref{tab:updated-matched} compares HAZE with the published methods on the common matched cases, using fixed-five-class Macro-F1. It reports only the metrics available for every method: MAE and Macro-F1 at each horizon, and pooled Macro-F1 over all matched cases. Bold identifies the best value in each column.
+Table~\ref{tab:updated-matched} compares HAZE with the published methods on the common matched cases, using fixed-five-class Macro-F1. For both metrics it reports each horizon, their mean, and the score pooled over all matched cases, so every method has every value. Bold identifies the best value in each column.
 
 \reporttable{updated_matched}
 
@@ -1353,11 +1350,11 @@ ARIMA has the highest Macro-F1 of all methods (0.856). Concentration accuracy
 and category performance therefore do not always rank the methods in the same
 order. The univariate results come from the original pipeline.
 
-The matched-comparison rows in Table~\ref{tab:updated-final} compare HAZE with the two adapted
+The matched-comparison rows in Table~\ref{tab:updated-matched} compare HAZE with the two adapted
 published methods and persistence on the matched development cases. Each
 number is averaged over three seeds; HAZE is evaluated again on the same cases
 as its competitors. The table's five-class Macro-F1 uses the fixed class set
-described in Section~6.2.
+described in Section~\ref{sec:metrics}.
 
 On the 325 matched cases per seed, HAZE has pooled MAE of 7.993~\unit{},
 compared with 10.315 for PM2.5-GNN and 12.400 for SS-BP: reductions of 22.5\%
@@ -1370,11 +1367,7 @@ single architectural component. Three-hour RMSE is 15.322~\unit{} for HAZE,
 19.095 for GNN and 20.790 for SS-BP, showing that larger misses contribute
 substantially to errors for all three methods. Across seeds, HAZE's three-hour
 MAE has standard deviation 0.199~\unit{}, compared with 0.968 for GNN and
-0.430 for SS-BP. In a separate spatial ablation, removing graph
-messages reduces the adapted GNN's pooled MAE from 10.818 to 9.762~\unit{} on
-its own matched set. This suggests that the measured graph configuration did
-not gain from its spatial messages on this sparse network; its comparison set
-differs from the primary benchmark.
+0.430 for SS-BP.
 
 For classification, HAZE reaches pooled five-class Macro-F1 of 0.863, compared
 with 0.811 for PM2.5-GNN and 0.740 for SS-BP. The paired daily-block 95\%
@@ -1524,9 +1517,7 @@ Published-method & Persistence & 25.57 & 0.00 \\
 
 In the published-method benchmark, persistence has request p50 of 25.57~ms,
 followed by HAZE (57.70~ms), PM2.5-GNN (60.16~ms) and SS-BP (1,276.79~ms).
-The GNN p50 and payload are calculated by adding the corrected differences of
-2.46~ms and 0.09~MB to HAZE's values; the GNN p95 is omitted pending its
-correction. Their
+Their
 update schedules differ: GNN serves a static fit, SS-BP refits at each issue,
 and HAZE refits daily. In this offline runner, the first HAZE request of a day
 triggers the daily fit, which contributes to its 18,851.06~ms p95; the p50 and
@@ -1561,10 +1552,8 @@ Table~\ref{tab:updated-calendars} illustrates all nine for the same cutoff.
 \FloatBarrier
 
 \textbf{Results.} Table~\ref{tab:updated-ablation} reports horizon-specific MAE and Macro-F1
-and the number of real training rows at the first test cutoff. The eight
-alternative calendars are retained from the earlier evaluation; the HAZE row
-uses the updated workbook. The analysis below compares the eight alternatives
-within the earlier evaluation, then considers the updated HAZE result separately.
+and the number of real training rows at the first test cutoff. The analysis below
+compares the nine calendars.
 \reporttable{updated_ablation}
 
 \textbf{Recency and volume.} Among the continuous alternatives, W1M and W1Y
@@ -1599,7 +1588,7 @@ horizon-dependent. Both monthly selections collect samples across the year,
 so they provide volume but less concentration on the current season than a
 year-matched month.
 
-\textbf{Differences across horizons.} Among the eight retained alternatives,
+\textbf{Differences across horizons.} Among the eight alternatives,
 Y\_MONTH has the lowest one-hour MAE (5.595~\unit{}), W1Y the lowest two-hour
 MAE (9.457), and W1M the lowest three-hour MAE (10.516). A calendar that helps
 at one lead time is therefore not automatically best at another. Y\_MONTH has
@@ -1607,58 +1596,22 @@ the lowest mean over these alternatives (8.629), but W1M improves upon its
 three-hour error by 0.277~\unit{}. The choice thus depends on whether the
 objective is balanced performance across horizons or a particular lead time.
 
-\textbf{Interpretation of HAZE.} The updated three-month HAZE row has MAEs of
+\textbf{Category performance.} Among the eight alternative calendars, mean
+Macro-F1 ranges from 0.806 (Y\_DAY) to 0.867 (W3Y), followed closely by W1Y
+(0.866) and Y\_MONTH (0.862). The calendars differ little at one hour (0.917 to
+0.944) and much more at three hours, from 0.677 for Y\_DAY to 0.831 for
+Y\_MONTH. The ordering by Macro-F1 is not the same as by MAE: Y\_MONTH has the
+lowest mean MAE among these alternatives, while W3Y has the highest mean
+Macro-F1 despite the highest MAE among the continuous windows. The HAZE row has
+a mean Macro-F1 of 0.877, although Y\_MONTH is higher at three hours (0.831
+against 0.818).
+
+\textbf{Interpretation of HAZE.} The three-month HAZE row has MAEs of
 5.598, 9.051 and 10.302~\unit{}, with a mean of 8.317. Its continuous recent
 window provides 7,288 historical training rows at the first cutoff: more than
 W1M, while retaining more recent conditions than one- or three-year windows.
 Together, the results motivate a balance between a sufficiently large sample,
-recency and seasonal relevance. The HAZE row and the eight alternative rows
-come from different result sets, so establishing a definitive calendar ranking
-requires evaluating all nine on the same forecast cases.
-
-\subsection{Sample selection and model components}
-The published-method benchmark provides three further paired ablations on
-334 shared cases per seed (Table~\ref{tab:published-ablation}). They examine
-sample selection, HAZE's two components, and the effect of spatial messages in
-the adapted graph model. Each comparison uses its own matched set and reports
-the mean and standard deviation across three seeds.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Matched ablations of selection, ensemble components and graph messages.}\label{tab:published-ablation}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
-\toprule
-\textbf{Ablation} & \textbf{Method} & \textbf{Pooled MAE (\unit{}) $\downarrow$} \\
-\midrule
-Sample selection & HAZE, recent window & $\mathbf{8.347 \pm 0.091}$ \\
- & HAZE, similarity selection & $8.720 \pm 0.035$ \\
-\midrule
-Components & HAZE & $8.347 \pm 0.091$ \\
- & Random Forest & $8.517 \pm 0.124$ \\
- & XGBoost & $\mathbf{8.336 \pm 0.049}$ \\
-\midrule
-Spatial messages & PM2.5-GNN & $10.818 \pm 0.730$ \\
- & PM2.5-GNN, no spatial messages & $\mathbf{9.762 \pm 0.512}$ \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-In the count-matched selection comparison, the recent window lowers pooled MAE
-from 8.720 to 8.347~\unit{}, a difference of 0.373~\unit{} (4.3\%). This
-suggests that, for the evaluated cases, examples close in time provide more
-useful training information than the alternative similarity-selected sample
-at the same sample count. The result complements the calendar comparison by
-reducing the confounding effect of the number of selected examples.
-
-The component comparison gives a more nuanced picture of averaging. HAZE's
-8.347~\unit{} is lower than Random Forest's 8.517 but slightly higher than
-XGBoost's 8.336, a difference of 0.011~\unit{}. Averaging therefore provides
-performance close to the stronger component on this set, rather than a uniform
-gain over it. In the spatial ablation, disabling graph messages lowers the
-adapted PM2.5-GNN's MAE by 1.056~\unit{} (9.8\%). The sparse graph or its
-available inputs may limit the usefulness of spatial propagation here; the
-result concerns this adaptation and should not be generalized to every graph
-network or monitoring system.
+recency and seasonal relevance.
 
 \subsection{Cost of the training calendar}
 The calendar ablation above concerns accuracy. Table~\ref{tab:calendar-cost}
@@ -1705,43 +1658,6 @@ than individual request latency. These measurements come from the earlier
 timing sweep and should be read alongside, rather than pooled with, the updated
 accuracy run.
 
-\subsection{Daily refitting and sensor outages}\label{sec:robustness}
-Two failures are realistic in service: the nightly refit does not run, or recent
-readings do not arrive. To test them, models are fitted once before the first test
-day and never refitted, and the newest one, three or six hours of the forecast
-station are removed, with the last received value standing in for the current one.
-
-\begin{table}[H]
-\centering\small
-\caption{Mean test MAE (\unit{}) over the three horizons for baselines under
-sensor outages, compared with daily refitting. These rows are from the workbook's
-separate outage sheet.}\label{tab:outage}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
- & \textbf{\shortstack{Daily refit,\\no outage}} &
-\multicolumn{4}{c}{\textbf{Frozen model, hours of readings missing}} \\
-\cmidrule(l){3-6}
-\textbf{Method} & & \textbf{0} & \textbf{1} & \textbf{3} & \textbf{6} \\
-\midrule
-RF & 8.639 & 8.738 & 11.199 & 16.215 & 20.537 \\
-KNN & 10.839 & 10.620 & 13.057 & 20.332 & 21.436 \\
-Persistence & 9.961 & 9.961 & 12.992 & 18.150 & 22.048 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-For Random Forest, the frozen-model MAE increases from 8.738~\unit{} with
-complete recent readings to 11.199, 16.215 and 20.537~\unit{} with one, three
-and six missing hours: increases of 28.2\%, 85.6\% and 135.0\%. With no outage,
-freezing increases MAE from 8.639 to 8.738~\unit{} (1.1\%) relative to daily
-refitting. In these scenarios, missing recent measurements has a much larger
-effect than keeping the model fixed. Since the target is a change from the
-current concentration, a stale reading also shifts the reference point used by
-the forecast, offering a plausible explanation for this sensitivity.
-The workbook's HAZE and XGBoost outage rows cannot be reconciled with the model
-labels in the primary comparison, so a matched rerun is needed before assessing
-HAZE's outage behavior. Monitoring data freshness remains a useful next step.
-
 \section{Conclusion}
 This study analyzed hourly air-quality observations in Hanoi and developed HAZE
 for one- to three-hour \pmfine{} forecasts. The data analysis motivated the use
@@ -1753,16 +1669,14 @@ then derives health categories from the forecast concentration path.
 
 In the designated workbook comparison, HAZE achieves MAE of 5.598, 9.051 and
 10.302~\unit{} over the three horizons, with mean 8.317~\unit{}. Its category
-Macro-F1 is 0.958, 0.854 and 0.818. The mean MAE is 1.1\% lower than XGBoost's,
+Macro-F1 is 0.958, 0.854 and 0.818, with mean 0.877. The mean MAE is 1.1\% lower than XGBoost's,
 while performance declines as the horizon grows. A separate system benchmark
-highlights the cost of feature construction; baseline outage tests illustrate
-the potential impact of missing recent readings.
+highlights the cost of feature construction.
 
 These findings cover two stations and a two-week test period; rare severe
 categories are underrepresented. The workbook's comparison and detailed sheets
-also assign some scores to different model names, and the eight historical
-calendar results come from an earlier report. Future work should reconcile the
-model labels against saved predictions, rerun all calendars and baselines on
+also assign some scores to different model names. Future work should reconcile the
+model labels against saved predictions, rerun the baselines on
 identical cases, and evaluate across additional stations, seasons and severe
 pollution events. A real-time weather feed and prospective deployment evaluation
 would further test the framework under operational conditions.

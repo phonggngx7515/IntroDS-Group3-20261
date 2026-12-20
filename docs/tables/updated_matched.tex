@@ -2,18 +2,18 @@
 \begin{table}[htbp]
 \centering
 \small
-\caption{Matched-case comparison with published methods: test MAE and fixed-five-class Macro-F1. Only metrics reported for every method are shown. Bold marks the best value in each column.}\label{tab:updated-matched}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\caption{Matched-case comparison with published methods: test MAE and fixed-five-class Macro-F1. Mean averages the three horizon scores; Pooled is computed over all matched cases. Bold marks the best value in each column.}\label{tab:updated-matched}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
 \toprule
- & \multicolumn{3}{c}{\textbf{MAE (\unit{})}} & \multicolumn{4}{c}{\textbf{Macro-F1}} \\
-\cmidrule(lr){2-4}\cmidrule(l){5-8}
-\textbf{Method} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Pooled} \\
+ & \multicolumn{5}{c}{\textbf{MAE (\unit{})}} & \multicolumn{5}{c}{\textbf{Macro-F1}} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+\textbf{Method} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} & \textbf{Pooled} & \textbf{1h} & \textbf{2h} & \textbf{3h} & \textbf{Mean} & \textbf{Pooled} \\
 \midrule
-Persistence & 6.640 & 10.527 & 11.918 & 0.938 & 0.757 & 0.682 & 0.788 \\
-SS-BP & 10.111 & 13.124 & 13.958 & 0.879 & 0.740 & 0.590 & 0.740 \\
-PM2.5-GNN & 7.098 & 11.266 & 12.573 & 0.930 & 0.820 & 0.683 & 0.811 \\
+Persistence & 6.640 & 10.527 & 11.918 & 9.695 & 9.698 & 0.938 & 0.757 & 0.682 & 0.792 & 0.788 \\
+SS-BP & 10.111 & 13.124 & 13.958 & 12.398 & 12.400 & 0.879 & 0.740 & 0.590 & 0.736 & 0.740 \\
+PM2.5-GNN & 7.098 & 11.266 & 12.573 & 10.312 & 10.315 & 0.930 & 0.820 & 0.683 & 0.811 & 0.811 \\
 \midrule
-HAZE (matched) & \textbf{5.497} & \textbf{8.784} & \textbf{9.691} & \textbf{0.949} & \textbf{0.858} & \textbf{0.788} & \textbf{0.863} \\
+HAZE (matched) & \textbf{5.497} & \textbf{8.784} & \textbf{9.691} & \textbf{7.991} & \textbf{7.993} & \textbf{0.949} & \textbf{0.858} & \textbf{0.788} & \textbf{0.865} & \textbf{0.863} \\
 \bottomrule
 \end{tabular*}
 \end{table}

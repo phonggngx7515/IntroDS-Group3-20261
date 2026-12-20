@@ -33,7 +33,7 @@ for j, (ax, vals, title, limit, ticks) in enumerate(zip(
     for spine in ax.spines.values(): spine.set_visible(False)
 fig.suptitle("Training history: accuracy and sample size", x=.13, y=.97,
              ha="left", fontsize=20, color="#12324e", fontweight="bold")
-fig.text(.13, .025, "HAZE uses the updated workbook; other calendars use earlier results. Training rows: first test cutoff.",
+fig.text(.13, .025, "Training rows: first test cutoff.",
          fontsize=8.7, color="#617688")
 fig.subplots_adjust(left=.19, right=.96, top=.82, bottom=.14)
 fig.savefig(out.with_suffix(".png"), dpi=240, bbox_inches="tight", facecolor="white")

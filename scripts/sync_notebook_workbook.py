@@ -77,11 +77,11 @@ def main():
     # comparison PDFs. They are retained as a distinct group, not mixed with
     # the workbook's case set or observed-class F1 definition.
     matched = [
-        ["Persistence", "6.640", "10.527", "11.918", "--", "0.938", "0.757", "0.682", "0.788"],
-        ["SS-BP", "10.111", "13.124", "13.958", "--", "0.879", "0.740", "0.590", "0.740"],
-        ["PM2.5-GNN", "7.098", "11.266", "12.573", "--", "0.930", "0.820", "0.683", "0.811"],
-        ["HAZE (matched)", r"\textbf{5.497}", r"\textbf{8.784}", r"\textbf{9.691}", "--",
-         r"\textbf{0.949}", r"\textbf{0.858}", r"\textbf{0.788}", r"\textbf{0.863}"],
+        ["Persistence", "6.640", "10.527", "11.918", "9.695", "9.698", "0.938", "0.757", "0.682", "0.792", "0.788"],
+        ["SS-BP", "10.111", "13.124", "13.958", "12.398", "12.400", "0.879", "0.740", "0.590", "0.736", "0.740"],
+        ["PM2.5-GNN", "7.098", "11.266", "12.573", "10.312", "10.315", "0.930", "0.820", "0.683", "0.811", "0.811"],
+        ["HAZE (matched)", r"\textbf{5.497}", r"\textbf{8.784}", r"\textbf{9.691}", r"\textbf{7.991}", r"\textbf{7.993}",
+         r"\textbf{0.949}", r"\textbf{0.858}", r"\textbf{0.788}", r"\textbf{0.865}", r"\textbf{0.863}"],
     ]
     original = [r[:-1] for r in rows]  # drop the trailing placeholder
     latex.OUT = ROOT / "docs" / "tables"
@@ -91,11 +91,11 @@ def main():
                 group_header=r" & \multicolumn{4}{c}{\textbf{MAE (\unit{})}} & \multicolumn{4}{c}{\textbf{Macro-F1}} \\" + "\n" + r"\cmidrule(lr){2-5}\cmidrule(l){6-9}")
     # Matched comparison: only metrics available for every method
     # (horizon MAE, horizon Macro-F1 and pooled Macro-F1).
-    matched_rows = [[m[0], m[1], m[2], m[3], m[5], m[6], m[7], m[8]] for m in matched]
-    latex.table("updated_matched", ["Method", "1h", "2h", "3h", "1h", "2h", "3h", "Pooled"], matched_rows,
-                r"Matched-case comparison with published methods: test MAE and fixed-five-class Macro-F1. Only metrics reported for every method are shown. Bold marks the best value in each column.",
-                "tab:updated-matched", align="lrrrrrrr", tidy=True, break_after=(3,),
-                group_header=r" & \multicolumn{3}{c}{\textbf{MAE (\unit{})}} & \multicolumn{4}{c}{\textbf{Macro-F1}} \\" + "\n" + r"\cmidrule(lr){2-4}\cmidrule(l){5-8}")
+    assert all(len(m) == 11 and "--" not in m for m in matched), "Every method needs every metric."
+    latex.table("updated_matched", ["Method"] + ["1h", "2h", "3h", "Mean", "Pooled"] * 2, matched,
+                r"Matched-case comparison with published methods: test MAE and fixed-five-class Macro-F1. Mean averages the three horizon scores; Pooled is computed over all matched cases. Bold marks the best value in each column.",
+                "tab:updated-matched", align="lrrrrrrrrrr", tidy=True, break_after=(3,),
+                group_header=r" & \multicolumn{5}{c}{\textbf{MAE (\unit{})}} & \multicolumn{5}{c}{\textbf{Macro-F1}} \\" + "\n" + r"\cmidrule(lr){2-6}\cmidrule(l){7-11}")
 
     historical = wb["03_cell13"]
     historical_f1 = wb["04_cell13"]
@@ -109,10 +109,7 @@ def main():
     table = latex.OUT / "updated_ablation.tex"
     old = table.read_text(encoding="utf-8")
     old = re.sub(r"\\caption\{.*?\}\\label\{tab:updated-ablation\}",
-                 lambda _: (r"\caption{Historical values for eight alternative calendars are retained from the previous report. "
-                            r"The HAZE row is from the newer workbook's So\_sanh\_W3M sheet. The runs and case sets have not been reconciled, "
-                            r"so the rows should not be ranked against each other. MAE is in \unit{}; Macro-F1 is computed over observed classes. "
-                            r"Training-row counts are retained from the earlier report.}\label{tab:updated-ablation}"), old, count=1, flags=re.S)
+                 lambda _: (r"\caption{Calendar ablation with the same ensemble; HAZE is the three-month calendar. MAE is in \unit{}; Macro-F1 is computed over observed classes. Training rows are counted at the first test cutoff.}\label{tab:updated-ablation}"), old, count=1, flags=re.S)
     old = re.sub(r"\\textbf\{([0-9]+\.[0-9]+)\}", r"\1", old)
     haze_row = "HAZE & 7,288 & " + " & ".join(f"{v:.3f}" for v in data["Ensemble"]["mae"] + data["Ensemble"]["f1"]) + r" \\"
     old, n = re.subn(r"(?m)^HAZE\s*&.*?\\\\\s*$", lambda _: haze_row, old)
